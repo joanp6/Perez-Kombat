@@ -175,11 +175,13 @@ app.MapGet("/api/activities/me", async (ClaimsPrincipal principal, AppDbContext 
         .Include(x => x.User)
         .Include(x => x.ValidatorUser)
         .Where(x => x.UserId == principal.GetUserId())
-        .OrderByDescending(x => x.ActivityDate)
-        .ThenByDescending(x => x.CreatedAt)
         .ToListAsync();
 
-    return Results.Ok(items.Select(x => x.ToResponse()));
+    var ordered = items
+        .OrderByDescending(x => x.ActivityDate)
+        .ThenByDescending(x => x.CreatedAt);
+
+    return Results.Ok(ordered.Select(x => x.ToResponse()));
 }).RequireAuthorization();
 
 app.MapGet("/api/activities/pending-validation", async (ClaimsPrincipal principal, AppDbContext db, ValidationRulesService rulesService) =>
@@ -189,10 +191,13 @@ app.MapGet("/api/activities/pending-validation", async (ClaimsPrincipal principa
         .Include(x => x.User)
         .Include(x => x.ValidatorUser)
         .Where(x => x.Status == ActivityStatus.Pending)
-        .OrderByDescending(x => x.CreatedAt)
         .ToListAsync();
 
-    var filtered = items.Where(x => rulesService.CanValidate(x.User, currentUser)).Select(x => x.ToResponse());
+    var filtered = items
+        .Where(x => rulesService.CanValidate(x.User, currentUser))
+        .OrderByDescending(x => x.CreatedAt)
+        .Select(x => x.ToResponse());
+
     return Results.Ok(filtered);
 }).RequireAuthorization();
 
@@ -364,11 +369,13 @@ app.MapGet("/api/history/me", async (ClaimsPrincipal principal, AppDbContext db)
 {
     var items = await db.Activities
         .Where(x => x.UserId == principal.GetUserId())
-        .OrderByDescending(x => x.ActivityDate)
-        .ThenByDescending(x => x.CreatedAt)
         .ToListAsync();
 
-    return Results.Ok(items.Select(x => x.ToHistoryItem()));
+    var ordered = items
+        .OrderByDescending(x => x.ActivityDate)
+        .ThenByDescending(x => x.CreatedAt);
+
+    return Results.Ok(ordered.Select(x => x.ToHistoryItem()));
 }).RequireAuthorization();
 
 app.Run();
