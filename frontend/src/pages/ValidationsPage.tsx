@@ -73,20 +73,22 @@ export function ValidationsPage() {
                     Aprobar propuesta
                   </button>
                 ) : null}
-                <button
-                  className="secondary-button"
-                  onClick={async () => {
-                    try {
-                      await api.adjustActivity(activity.id, adjustment);
-                      setFeedback(`Actividad #${activity.id} aprobada con ajuste.`);
-                      await load();
-                    } catch (err) {
-                      setError(err instanceof Error ? err.message : 'No se pudo ajustar.');
-                    }
-                  }}
-                >
-                  Aprobar con ajuste
-                </button>
+                {activity.isFreeActivity ? (
+                  <button
+                    className="secondary-button"
+                    onClick={async () => {
+                      try {
+                        await api.adjustActivity(activity.id, adjustment);
+                        setFeedback(`Actividad #${activity.id} aprobada con ajuste.`);
+                        await load();
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : 'No se pudo ajustar.');
+                      }
+                    }}
+                  >
+                    Aprobar con ajuste
+                  </button>
+                ) : null}
                 <button
                   className="ghost-button"
                   onClick={async () => {
