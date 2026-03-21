@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
+import { EmptyState } from '../components/EmptyState';
+import { FeedbackBanner } from '../components/FeedbackBanner';
+import { LoadingState } from '../components/LoadingState';
+import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
+import { StatusBadge } from '../components/StatusBadge';
 import { api } from '../services/api';
 import type { Activity } from '../types/api';
 
@@ -80,15 +85,15 @@ export function ValidationsPage() {
         title="Validaciones"
         description="El autor big puede ser validado por small o middle; se guarda quien valida al final."
       />
-      {feedback ? <p className="status-banner status-banner-success">{feedback}</p> : null}
-      {error ? <p className="status-banner status-banner-error">{error}</p> : null}
+      {feedback ? <FeedbackBanner tone="success">{feedback}</FeedbackBanner> : null}
+      {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       <div className="grid">
-        {loading ? <p className="panel muted">Cargando cola de validaciones...</p> : null}
+        {loading ? <LoadingState label="Cargando cola de validaciones..." /> : null}
         {!loading && items.length === 0 ? (
-          <section className="panel empty-state">
-            <strong>No hay actividades pendientes.</strong>
-            <p className="muted">Cuando otro usuario registre una actividad que puedas validar, aparecera aqui.</p>
-          </section>
+          <EmptyState
+            title="No hay actividades pendientes."
+            description="Cuando otro usuario registre una actividad que puedas validar, aparecera aqui."
+          />
         ) : null}
         {items.map((activity) => {
           const adjustment = initialAdjust(activity);
@@ -96,10 +101,10 @@ export function ValidationsPage() {
           return (
             <article className="panel" key={activity.id}>
               <div className="inline-actions">
-                <span className="badge pending">pending</span>
-                <span className={`badge ${activity.isFreeActivity ? 'adjusted' : 'approved'}`}>
+                <StatusBadge tone="pending">pending</StatusBadge>
+                <StatusBadge tone={activity.isFreeActivity ? 'adjusted' : 'approved'}>
                   {activity.isFreeActivity ? 'libre' : 'estructurada'}
-                </span>
+                </StatusBadge>
               </div>
               <h2>{activity.title}</h2>
               <p className="muted">
@@ -107,18 +112,20 @@ export function ValidationsPage() {
               </p>
               <p>{activity.description || 'Sin comentario adicional.'}</p>
               <div className="detail-list">
-                <div className="detail-card">
-                  <span className="eyebrow">Resolucion sugerida</span>
-                  <strong>{activity.isFreeActivity ? 'Aprobar con ajuste' : 'Aprobar propuesta'}</strong>
-                  <p className="muted">{formatAdjustment(activity)}</p>
-                </div>
-                <div className="detail-card">
-                  <span className="eyebrow">Comentario del validador</span>
-                  <strong>{adjustment.comment}</strong>
-                  <p className="muted">
-                    {activity.isFreeActivity ? 'Actividad libre con XP final manual.' : 'Actividad estructurada con propuesta automatica.'}
-                  </p>
-                </div>
+                <MetricCard
+                  variant="card"
+                  label="Resolucion sugerida"
+                  value={activity.isFreeActivity ? 'Aprobar con ajuste' : 'Aprobar propuesta'}
+                  description={formatAdjustment(activity)}
+                />
+                <MetricCard
+                  variant="card"
+                  label="Comentario del validador"
+                  value={adjustment.comment}
+                  description={
+                    activity.isFreeActivity ? 'Actividad libre con XP final manual.' : 'Actividad estructurada con propuesta automatica.'
+                  }
+                />
               </div>
               <div className="inline-actions">
                 {!activity.isFreeActivity ? (
