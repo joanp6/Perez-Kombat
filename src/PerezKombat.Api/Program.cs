@@ -234,7 +234,7 @@ app.MapPost("/api/activities/{id:int}/approve", async (int id, ClaimsPrincipal p
 
     if (!rulesService.CanValidate(activity.User, validator))
     {
-        return Results.Forbid();
+        return Results.Json(new { message = "No puedes validar esta actividad." }, statusCode: StatusCodes.Status403Forbidden);
     }
 
     if (activity.IsFreeActivity)
@@ -274,7 +274,12 @@ app.MapPost("/api/activities/{id:int}/adjust", async (int id, AdjustActivityRequ
 
     if (!rulesService.CanValidate(activity.User, validator))
     {
-        return Results.Forbid();
+        return Results.Json(new { message = "No puedes validar esta actividad." }, statusCode: StatusCodes.Status403Forbidden);
+    }
+
+    if (!activity.IsFreeActivity)
+    {
+        return Results.BadRequest(new { message = "Solo las actividades libres requieren aprobacion con ajuste manual." });
     }
 
     activity.Status = ActivityStatus.ApprovedWithAdjustment;
@@ -310,7 +315,7 @@ app.MapPost("/api/activities/{id:int}/reject", async (int id, RejectActivityRequ
 
     if (!rulesService.CanValidate(activity.User, validator))
     {
-        return Results.Forbid();
+        return Results.Json(new { message = "No puedes validar esta actividad." }, statusCode: StatusCodes.Status403Forbidden);
     }
 
     activity.Status = ActivityStatus.Rejected;

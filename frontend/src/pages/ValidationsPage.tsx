@@ -19,6 +19,23 @@ function formatAdjustment(activity: Activity) {
   return `XP ${adjustment.finalGeneralXp} | F ${adjustment.finalPhysicalXp} | E ${adjustment.finalEnduranceXp} | I ${adjustment.finalIntelligenceXp} | D ${adjustment.finalDisciplineXp}`;
 }
 
+function getApiErrorMessage(err: unknown, fallback: string) {
+  if (!(err instanceof Error)) {
+    return fallback;
+  }
+
+  try {
+    const parsed = JSON.parse(err.message) as { message?: string };
+    if (typeof parsed.message === 'string' && parsed.message.trim()) {
+      return parsed.message;
+    }
+  } catch {
+    // Non-JSON errors keep their original message.
+  }
+
+  return err.message || fallback;
+}
+
 export function ValidationsPage() {
   const [items, setItems] = useState<Activity[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +51,7 @@ export function ValidationsPage() {
       setItems(data);
     } catch (err) {
       setItems([]);
-      setError(err instanceof Error ? err.message : 'No se pudo cargar la cola de validaciones.');
+      setError(getApiErrorMessage(err, 'No se pudo cargar la cola de validaciones.'));
     } finally {
       setLoading(false);
     }
@@ -53,7 +70,7 @@ export function ValidationsPage() {
       setFeedback(successMessage);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : errorMessage);
+      setError(getApiErrorMessage(err, errorMessage));
     }
   }
 
