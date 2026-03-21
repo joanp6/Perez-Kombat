@@ -40,15 +40,31 @@ button {
 .sidebar {
   padding: 24px;
   border-right: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(15, 23, 42, 0.95);
+  background:
+    radial-gradient(circle at top, rgba(124, 58, 237, 0.18), transparent 36%),
+    rgba(15, 23, 42, 0.95);
   display: flex;
   flex-direction: column;
   gap: 20px;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  min-height: 100vh;
 }
 
 .brand {
   font-size: 1.3rem;
   font-weight: 700;
+}
+
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.brand-block strong {
+  font-size: 1.35rem;
 }
 
 .user-card,
@@ -67,6 +83,31 @@ button {
   color: #94a3b8;
 }
 
+.sidebar-top,
+.sidebar-nav,
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar-nav {
+  flex: 1;
+}
+
+.shell-user-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shell-user-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 nav {
   display: flex;
   flex-direction: column;
@@ -74,18 +115,40 @@ nav {
 }
 
 .nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: 12px 14px;
   border-radius: 12px;
   color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.nav-link span {
+  color: #94a3b8;
+  font-size: 0.9rem;
 }
 
 .nav-link.active,
 .nav-link:hover,
-button.primary-button,
-button.secondary-button,
-button.ghost-button:hover {
+.primary-button,
+.secondary-button,
+.ghost-button:hover {
   background: #7c3aed;
   color: white;
+}
+
+.nav-link.active,
+.nav-link:hover {
+  border-color: rgba(196, 181, 253, 0.28);
+  transform: translateY(-1px);
+}
+
+.nav-link.active span,
+.nav-link:hover span {
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .ghost-button,
@@ -107,7 +170,17 @@ button.ghost-button:hover {
 }
 
 .content {
-  padding: 28px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background:
+    radial-gradient(circle at top right, rgba(14, 165, 233, 0.12), transparent 24%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.08) 0%, rgba(15, 23, 42, 0) 100%);
+}
+
+.content-shell {
+  width: min(1180px, 100%);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -307,6 +380,119 @@ textarea {
   font-weight: 700;
 }
 
+.dashboard-hero {
+  display: grid;
+  gap: 18px;
+}
+
+.dashboard-hero-main h2,
+.dashboard-section h2 {
+  margin: 6px 0 0;
+}
+
+.dashboard-hero-main p,
+.dashboard-section-header p {
+  margin: 8px 0 0;
+}
+
+.dashboard-hero-side {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.dashboard-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-progress-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dashboard-progress-track {
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  height: 12px;
+}
+
+.dashboard-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c3aed 0%, #22c55e 100%);
+}
+
+.dashboard-quick-links {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.dashboard-quick-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dashboard-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dashboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-list-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.dashboard-list-item p {
+  margin: 6px 0 0;
+}
+
+.dashboard-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.sidebar-note {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.sidebar-note p {
+  margin: 8px 0 0;
+}
+
+.sidebar-logout {
+  width: 100%;
+}
+
 .auth-shell {
   min-height: 100vh;
   display: grid;
@@ -329,5 +515,22 @@ pre.inline-code {
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    min-height: auto;
+  }
+
+  .content {
+    padding: 24px 16px 32px;
+  }
+
+  .dashboard-list-item {
+    flex-direction: column;
+  }
+
+  .dashboard-item-meta {
+    justify-content: flex-start;
   }
 }
