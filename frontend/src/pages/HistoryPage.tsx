@@ -6,11 +6,13 @@ import type { HistoryItem } from '../types/api';
 export function HistoryPage() {
   const [items, setItems] = useState<HistoryItem[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     api.history()
       .then(setItems)
-      .catch((err) => setError(err instanceof Error ? err.message : 'No se pudo cargar el historial.'));
+      .catch((err) => setError(err instanceof Error ? err.message : 'No se pudo cargar el historial del usuario.'))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -19,7 +21,14 @@ export function HistoryPage() {
         title="Historial"
         description="El endpoint devuelve actividad, fecha, estado, XP final, stats finales y comentario del validador."
       />
-      {error ? <p className="muted">{error}</p> : null}
+      {error ? <p className="status-banner status-banner-error">{error}</p> : null}
+      {loading ? <p className="panel muted">Cargando historial...</p> : null}
+      {!loading && !error && items.length === 0 ? (
+        <section className="panel empty-state">
+          <strong>Todavia no hay actividad validada.</strong>
+          <p className="muted">Cuando registres y cierres actividades, apareceran aqui con su estado final.</p>
+        </section>
+      ) : null}
       <section className="panel">
         <table className="table">
           <thead>
@@ -45,11 +54,23 @@ export function HistoryPage() {
                 <td>
                   <span className={`badge ${item.status}`}>{item.status}</span>
                 </td>
-                <td>{item.finalGeneralXp}</td>
                 <td>
-                  F {item.finalPhysicalXp} · E {item.finalEnduranceXp} · I {item.finalIntelligenceXp} · D {item.finalDisciplineXp}
+                  <div className="metric-stack">
+                    <strong>{item.finalGeneralXp} XP</strong>
+                    <span className="muted">resultado final</span>
+                  </div>
                 </td>
-                <td>{item.validatorComment ?? 'Sin comentario'}</td>
+                <td>
+                  <div className="metric-stack">
+                    <strong>F {item.finalPhysicalXp} | E {item.finalEnduranceXp}</strong>
+                    <span className="muted">I {item.finalIntelligenceXp} | D {item.finalDisciplineXp}</span>
+                  </div>
+                </td>
+                <td>
+                  <span className={item.validatorComment ? undefined : 'muted'}>
+                    {item.validatorComment ?? 'Sin comentario del validador.'}
+                  </span>
+                </td>
               </tr>
             ))}
           </tbody>
