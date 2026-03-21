@@ -484,3 +484,5 @@ static class MappingExtensions
             activity.FinalDisciplineXp,
             activity.ValidatorComment);
 }
+
+public partial class Program;
