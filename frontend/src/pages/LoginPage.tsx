@@ -2,12 +2,21 @@ import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { saveSession } from '../utils/auth';
-import { SectionHeader } from '../components/SectionHeader';
+import { getCharacterBust } from '../features/shared/characterArt';
+import type { RoleKey } from '../types/api';
 
-const presets = [
-  { username: 'Josep', password: 'Silver', label: 'Titan Josep' },
-  { username: 'Joan', password: 'Sklen', label: 'Titan Joan' },
-  { username: 'big', password: 'big123', label: 'Titan Kevin' }
+interface Preset {
+  username: string;
+  password: string;
+  label: string;
+  roleKey: RoleKey;
+  passwordHint: string;
+}
+
+const presets: Preset[] = [
+  { username: 'Josep', password: 'Silver', label: 'Titan Josep', roleKey: 'small', passwordHint: 'Silver' },
+  { username: 'Joan', password: 'Sklen', label: 'Titan Joan', roleKey: 'middle', passwordHint: 'Sklen' },
+  { username: 'big', password: 'big123', label: 'Titan Kevin', roleKey: 'big', passwordHint: 'big123' },
 ];
 
 export function LoginPage() {
@@ -33,50 +42,78 @@ export function LoginPage() {
     }
   }
 
+  function selectPreset(preset: Preset) {
+    setUsername(preset.username);
+    setPassword(preset.password);
+  }
+
+  function getPresetInitial(label: string) {
+    return label.replace('Titan ', '').trim().charAt(0).toUpperCase();
+  }
+
   return (
     <div className="auth-shell">
-      <form className="panel auth-card" onSubmit={handleSubmit}>
-        <SectionHeader title="Perez Kombat" description="Login JWT simple para el MVP." />
-        <label>
-          Usuario
-          <select
-            value={username}
-            onChange={(event) => {
-              const nextUsername = event.target.value;
-              const preset = presets.find((item) => item.username === nextUsername);
-              setUsername(nextUsername);
-              if (preset) {
-                setPassword(preset.password);
-              }
-            }}
-          >
-            {presets.map((preset) => (
-              <option key={preset.username} value={preset.username}>
-                {preset.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Password
-          <input value={password} onChange={(event) => setPassword(event.target.value)} />
-        </label>
-        <div className="panel">
-          <strong>Credenciales seed</strong>
-          <ul>
-            {presets.map((preset) => (
-              <li key={preset.username}>
-                {preset.username} / {preset.password}
-              </li>
-            ))}
-          </ul>
+      <form className="auth-card auth-login-card" onSubmit={handleSubmit}>
+        <div className="auth-login-header">
+          <h1 className="auth-login-title">PEREZ KOMBAT</h1>
+          <p className="muted auth-login-subtitle">Elige tu Titan y entra a la arena</p>
         </div>
-        {error ? <p className="muted">{error}</p> : null}
-        <div className="form-actions">
-          <button className="primary-button" disabled={loading} type="submit">
-            {loading ? 'Entrando...' : 'Entrar'}
-          </button>
+
+        <div className="auth-preset-grid">
+          {presets.map((preset) => {
+            const isSelected = username === preset.username;
+            const bustSrc = getCharacterBust(preset.roleKey);
+
+            return (
+              <button
+                key={preset.username}
+                className={`panel auth-preset-card${isSelected ? ' selected' : ''}`}
+                onClick={() => selectPreset(preset)}
+                type="button"
+              >
+                {bustSrc ? (
+                  <img
+                    className={`auth-preset-image${isSelected ? ' selected' : ''}`}
+                    src={bustSrc}
+                    alt={preset.label}
+                  />
+                ) : (
+                  <div className="auth-preset-placeholder">
+                    {getPresetInitial(preset.label)}
+                  </div>
+                )}
+
+                <span className="auth-preset-name">{preset.label}</span>
+                <span className="eyebrow auth-preset-role">{preset.roleKey}</span>
+                <span className="muted auth-preset-password">pw: {preset.passwordHint}</span>
+              </button>
+            );
+          })}
         </div>
+
+        <div className="auth-login-form">
+          <label>
+            <span className="auth-login-label">Password</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+        </div>
+
+        {error ? (
+          <p className="auth-login-error">{error}</p>
+        ) : null}
+
+        <button
+          className="primary-button"
+          type="submit"
+          disabled={loading}
+          style={{ width: '100%', maxWidth: '340px', fontSize: '1rem', letterSpacing: '0.06em' }}
+        >
+          {loading ? 'Entrando...' : 'Entrar a la arena'}
+        </button>
       </form>
     </div>
   );

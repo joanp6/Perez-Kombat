@@ -897,6 +897,133 @@ textarea {
   width: min(460px, 100%);
 }
 
+.auth-login-card {
+  width: min(780px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: center;
+}
+
+.auth-login-header {
+  text-align: center;
+}
+
+.auth-login-title {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: #f0a820;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 40px rgba(200, 120, 10, 0.55), 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.auth-login-subtitle {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+.auth-preset-grid {
+  width: 100%;
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.auth-preset-card {
+  cursor: pointer;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  border: 1px solid rgba(200, 134, 10, 0.25);
+  box-shadow: inset 0 1px 0 rgba(240, 168, 32, 0.06), 0 2px 8px rgba(0, 0, 0, 0.4);
+  transform: translateY(0);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.auth-preset-card:hover,
+.auth-preset-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(240, 168, 32, 0.55);
+}
+
+.auth-preset-card.selected {
+  border: 2px solid #f0a820;
+  box-shadow: 0 0 20px rgba(240, 168, 32, 0.35), inset 0 1px 0 rgba(240, 168, 32, 0.1);
+  transform: translateY(-4px);
+}
+
+.auth-preset-image {
+  height: 120px;
+  width: auto;
+  object-fit: contain;
+}
+
+.auth-preset-image.selected {
+  filter: drop-shadow(0 0 8px rgba(240, 168, 32, 0.5));
+}
+
+.auth-preset-placeholder {
+  height: 120px;
+  width: 90px;
+  background: rgba(20, 10, 4, 0.85);
+  border: 1px solid rgba(200, 134, 10, 0.2);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  font-family: 'Cinzel', Georgia, serif;
+  color: #9a8060;
+}
+
+.auth-preset-name {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #e8d5a3;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.auth-preset-card.selected .auth-preset-name {
+  color: #f0a820;
+}
+
+.auth-preset-role {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.auth-preset-password {
+  font-size: 0.78rem;
+}
+
+.auth-login-form {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-login-label {
+  font-size: 0.85rem;
+}
+
+.auth-login-error {
+  margin: 0;
+  color: #ff9090;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
 /* ============================================================
    MISC
    ============================================================ */
