@@ -1,0 +1,254 @@
+import { FormEvent, useMemo, useState } from 'react';
+import { FeedbackBanner } from '../components/FeedbackBanner';
+import { MetricCard } from '../components/MetricCard';
+import { SectionHeader } from '../components/SectionHeader';
+import { StatusBadge } from '../components/StatusBadge';
+import { api } from '../services/api';
+import type { Intensity } from '../types/api';
+
+const presets = [
+  { category: 'cardio', type: 'bici', amountUnit: 'minutes' },
+  { category: 'cardio', type: 'correr', amountUnit: 'minutes' },
+  { category: 'strength', type: 'gym', amountUnit: 'minutes' },
+  { category: 'study', type: 'estudio', amountUnit: 'minutes' },
+  { category: 'study', type: 'lectura', amountUnit: 'minutes' },
+  { category: 'habit', type: 'rutina', amountUnit: 'minutes' },
+  { category: 'free', type: 'libre', amountUnit: 'minutes' }
+] as const;
+
+function getApiErrorMessage(err: unknown, fallback: string) {
+  if (!(err instanceof Error)) {
+    return fallback;
+  }
+
+  try {
+    const parsed = JSON.parse(err.message) as { message?: string };
+    if (typeof parsed.message === 'string' && parsed.message.trim()) {
+      return parsed.message;
+    }
+  } catch {
+    // Non-JSON errors keep their original message.
+  }
+
+  return err.message || fallback;
+}
+
+export function NewActivityPage() {
+  const [category, setCategory] = useState('cardio');
+  const [type, setType] = useState('bici');
+  const [amountValue, setAmountValue] = useState(60);
+  const [amountUnit, setAmountUnit] = useState('minutes');
+  const [intensity, setIntensity] = useState<Intensity>('medium');
+  const [description, setDescription] = useState('');
+  const [activityDate, setActivityDate] = useState(new Date().toISOString().slice(0, 10));
+  const [createdMessage, setCreatedMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const generatedTitle = useMemo(() => `${type} ${amountValue} ${amountUnit}`.trim(), [type, amountValue, amountUnit]);
+  const isFreeSelection = category === 'free';
+
+  function syncPreset(nextCategory: string, nextType: string) {
+    const found = presets.find((preset) => preset.category === nextCategory && preset.type === nextType);
+    if (found) {
+      setAmountUnit(found.amountUnit);
+    }
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setCreatedMessage(null);
+    setSubmitting(true);
+
+    try {
+      const created = await api.createActivity({
+        category,
+        type,
+        amountValue,
+        amountUnit,
+        intensity,
+        title: generatedTitle,
+        description,
+        activityDate
+      });
+
+      setCreatedMessage(
+        created.isFreeActivity
+          ? `Actividad #${created.id} creada como libre. Queda pendiente de ajuste manual por validacion.`
+          : `Actividad #${created.id} creada con propuesta automatica de ${created.proposedGeneralXp} XP.`
+      );
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'No se pudo registrar la actividad.'));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <>
+      <SectionHeader
+        title="Registrar actividad"
+        description="Formulario principal para crear actividades del MVP sin tocar el contrato real del backend."
+      />
+      {createdMessage ? <FeedbackBanner tone="success">{createdMessage}</FeedbackBanner> : null}
+      {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
+      <section className="page-summary-grid">
+        <MetricCard
+          variant="card"
+          label="Tipo actual"
+          value={isFreeSelection ? 'Actividad libre' : 'Actividad estructurada'}
+          description={isFreeSelection ? 'Se resolvera con adjust manual' : 'Se resolvera con approve y propuesta automatica'}
+        />
+        <MetricCard variant="card" label="Titulo generado" value={generatedTitle} description={`${amountValue} ${amountUnit} | intensidad ${intensity}`} />
+        <MetricCard variant="card" label="Fecha seleccionada" value={activityDate} description={`Preset activo ${category}/${type}`} />
+      </section>
+
+      <div className="grid two-columns form-shell">
+        <form className="panel form-panel" onSubmit={handleSubmit}>
+          <div className="form-panel-header">
+            <div>
+              <span className="eyebrow">Alta de actividad</span>
+              <h2>{generatedTitle}</h2>
+              <p className="muted">Selecciona el preset, ajusta los datos base y deja un comentario si aporta contexto.</p>
+            </div>
+            <div className="inline-actions">
+              <StatusBadge tone={isFreeSelection ? 'adjusted' : 'approved'}>
+                {isFreeSelection ? 'libre' : 'estructurada'}
+              </StatusBadge>
+              <StatusBadge tone={isFreeSelection ? 'pending' : 'completed'}>
+                {isFreeSelection ? 'requiere adjust' : 'propone XP automatico'}
+              </StatusBadge>
+            </div>
+          </div>
+
+          <section className="form-section">
+            <div className="form-section-heading">
+              <span className="eyebrow">1. Tipo de actividad</span>
+              <strong>Preset y naturaleza del alta</strong>
+            </div>
+            <div className="form-grid">
+              <label>
+                Categoria y tipo
+                <select
+                  value={`${category}:${type}`}
+                  onChange={(event) => {
+                    const [nextCategory, nextType] = event.target.value.split(':');
+                    setCategory(nextCategory);
+                    setType(nextType);
+                    syncPreset(nextCategory, nextType);
+                  }}
+                >
+                  {presets.map((preset) => (
+                    <option key={`${preset.category}:${preset.type}`} value={`${preset.category}:${preset.type}`}>
+                      {preset.category} / {preset.type}
+                    </option>
+                  ))}
+                </select>
+                <span className="field-hint">
+                  Usa `free / libre` cuando no encaje en una actividad estructurada del MVP.
+                </span>
+              </label>
+              <label>
+                Intensidad
+                <select value={intensity} onChange={(event) => setIntensity(event.target.value as Intensity)}>
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                </select>
+                <span className="field-hint">La intensidad forma parte del payload canonico aunque el MVP no cambie reglas por ella.</span>
+              </label>
+            </div>
+          </section>
+
+          <section className="form-section">
+            <div className="form-section-heading">
+              <span className="eyebrow">2. Datos base</span>
+              <strong>Cantidad, unidad y fecha</strong>
+            </div>
+            <div className="form-grid">
+              <label>
+                Cantidad
+                <input type="number" min="1" value={amountValue} onChange={(event) => setAmountValue(Number(event.target.value))} />
+                <span className="field-hint">Usa un valor simple y realista para la demo.</span>
+              </label>
+              <label>
+                Unidad fija
+                <input className="readonly-input" value={amountUnit} readOnly />
+                <span className="field-hint">Se envia en el payload, pero en esta demo queda fijada por el preset para evitar ruido en el alta.</span>
+              </label>
+              <label>
+                Fecha de actividad
+                <input type="date" value={activityDate} onChange={(event) => setActivityDate(event.target.value)} />
+                <span className="field-hint">Se usa para historial y calculo de retos activos.</span>
+              </label>
+              <label>
+                Titulo autogenerado
+                <input className="readonly-input" value={generatedTitle} readOnly />
+                <span className="field-hint">Se deriva de tipo, cantidad y unidad para mantener el alta rapida.</span>
+              </label>
+            </div>
+          </section>
+
+          <section className="form-section">
+            <div className="form-section-heading">
+              <span className="eyebrow">3. Contexto opcional</span>
+              <strong>Comentario visible para validacion</strong>
+            </div>
+            <label>
+              Comentario opcional
+              <textarea value={description} onChange={(event) => setDescription(event.target.value)} />
+              <span className="field-hint">Anade contexto si puede ayudar al validador a entender mejor la actividad.</span>
+            </label>
+          </section>
+
+          <div className="form-actions">
+            <button className="primary-button" type="submit" disabled={submitting}>
+              {submitting ? 'Guardando actividad...' : 'Guardar actividad'}
+            </button>
+          </div>
+        </form>
+
+        <aside className="panel form-sidebar">
+          <div className="form-section-heading">
+            <span className="eyebrow">Resumen previo</span>
+            <strong>Como se registrara esta actividad</strong>
+          </div>
+          <div className="detail-list">
+            <MetricCard
+              variant="card"
+              label="Titulo final"
+              value={generatedTitle}
+              description={`${category}/${type}`}
+            />
+            <MetricCard
+              variant="card"
+              label="Resolucion esperada"
+              value={isFreeSelection ? 'Ajuste manual' : 'Approve con propuesta'}
+              description={
+                isFreeSelection
+                  ? 'La actividad libre quedara pendiente de ajuste manual en Validaciones.'
+                  : 'La actividad estructurada se creara con propuesta automatica de XP.'
+              }
+            />
+            <MetricCard
+              variant="card"
+              label="Payload base"
+              value={`${amountValue} ${amountUnit}`}
+              description={`Intensidad ${intensity} | Fecha ${activityDate}`}
+            />
+          </div>
+          <div className="panel form-note">
+            <span className="eyebrow">Guia rapida</span>
+            <strong>{isFreeSelection ? 'Actividad libre' : 'Actividad estructurada'}</strong>
+            <p className="muted">
+              {isFreeSelection
+                ? 'Utiliza esta opcion cuando no exista un preset estructurado que represente bien la actividad.'
+                : 'Mantiene el flujo normal del MVP y deja la propuesta automatica preparada para validacion.'}
+            </p>
+          </div>
+        </aside>
+      </div>
+    </>
+  );
+}

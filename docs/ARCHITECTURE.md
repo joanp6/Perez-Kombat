@@ -2,7 +2,7 @@
 
 ## 1. Enfoque
 
-Arquitectura simple, modular y fácil de extender. La meta de la primera fase es llegar rápido a un producto usable sin sobrediseñar.
+Arquitectura simple, modular y facil de extender. La meta de la primera fase es llegar rapido a un producto usable sin sobredisenar.
 
 ## 2. Stack
 
@@ -10,27 +10,26 @@ Arquitectura simple, modular y fácil de extender. La meta de la primera fase es
 - React
 - TypeScript
 - Vite
-- Tailwind CSS o librería UI ligera
 - React Router
-- TanStack Query
+- fetch nativo para consumo de API
 
 ### Backend
 - ASP.NET Core Web API
 - C#
 - Entity Framework Core
-- SQLite en desarrollo inicial
+- SQLite
+- JWT Bearer
 
-## 3. Módulos funcionales
+## 3. Modulos funcionales
 
 ### Frontend
 - auth
 - dashboard
 - activities
 - validations
-- character
-- challenges
+- history
 - ranking
-- shared-ui
+- shared
 
 ### Backend
 - Auth
@@ -61,6 +60,10 @@ Arquitectura simple, modular y fácil de extender. La meta de la primera fase es
 - EnduranceStat
 - IntelligenceStat
 - DisciplineStat
+- PhysicalProgressXp
+- EnduranceProgressXp
+- IntelligenceProgressXp
+- DisciplineProgressXp
 - AvatarStage
 
 ### Activity
@@ -68,13 +71,14 @@ Arquitectura simple, modular y fácil de extender. La meta de la primera fase es
 - UserId
 - Category
 - Type
-- Title
-- Description
 - AmountValue
 - AmountUnit
 - Intensity
+- Title
+- Description
 - ActivityDate
 - Status
+- IsFreeActivity
 - ProposedGeneralXp
 - FinalGeneralXp
 - ProposedPhysicalXp
@@ -88,12 +92,14 @@ Arquitectura simple, modular y fácil de extender. La meta de la primera fase es
 - ValidatorUserId
 - ValidatorComment
 - ValidatedAt
+- CreatedAt
 
 ### Challenge
 - Id
 - Title
 - Description
 - Category
+- TargetValue
 - StartDate
 - EndDate
 - BonusGeneralXp
@@ -109,6 +115,7 @@ Arquitectura simple, modular y fácil de extender. La meta de la primera fase es
 - TargetValue
 - Status
 - CompletedAt
+- RewardApplied
 
 ### CosmeticUnlock
 - Id
@@ -118,66 +125,60 @@ Arquitectura simple, modular y fácil de extender. La meta de la primera fase es
 - UnlockedAt
 - IsEquipped
 
-## 5. Reglas de negocio críticas
+## 5. Reglas de negocio criticas
 
 - Un usuario no puede validar su propia actividad.
-- La validación depende del rol del autor.
+- La validacion depende del rol del autor.
+- Actividad del autor `big` puede ser validada por `small` o `middle`.
+- No existe preasignacion obligatoria de validador al registrar actividad.
 - Solo existen tres usuarios en el MVP.
-- La progresión se calcula al aprobar una actividad.
+- Las actividades estructuradas reciben propuesta automatica por tabla.
+- Las actividades libres quedan con propuesta 0 y requieren asignacion manual del validador.
+- La progresion se calcula al aprobar una actividad o aprobarla con ajuste.
 - El combate no participa en el MVP base.
+- No hay IA en el MVP.
 
 ## 6. Flujo principal
 
-1. Usuario inicia sesión.
-2. Registra actividad.
-3. El backend calcula propuesta inicial de XP.
+1. Usuario inicia sesion.
+2. Registra actividad con payload canonico.
+3. El backend calcula propuesta inicial de XP si la actividad es estructurada.
 4. La actividad queda pendiente.
-5. El validador correspondiente la revisa.
+5. El validador permitido la revisa.
 6. Aprueba, ajusta o rechaza.
-7. Si se aprueba, se actualizan XP, stats, nivel y retos.
+7. Si se aprueba o ajusta, se actualizan XP, stats, nivel, retos y cosmeticos.
 
-## 7. Organización sugerida de carpetas
+## 7. Estructura real del repositorio
 
-### Frontend
-```txt
-src/
-  app/
-  pages/
-    Login/
-    Dashboard/
-    Activities/
-    Validations/
-    Character/
-    History/
-    Ranking/
-  features/
-    auth/
-    activities/
-    validations/
-    character/
-    challenges/
-    ranking/
-  components/
-  services/
-  hooks/
-  types/
-  utils/
-```
-
-### Backend
 ```txt
 src/
   PerezKombat.Api/
-  PerezKombat.Application/
-  PerezKombat.Domain/
-  PerezKombat.Infrastructure/
-tests/
-  PerezKombat.Tests/
+    Contracts/
+    Data/
+    Models/
+    Services/
+    Program.cs
+frontend/
+  src/
+    app/
+    components/
+    features/shared/
+    pages/
+    services/
+    types/
+    utils/
+docs/
 ```
 
-## 8. Evolución posterior
+## 8. Formulas clave
+
+- Level base: `1 + TotalXp / 100`
+- XP necesaria para subir una stat: `50 + (statActual * 15)`
+- Ranking: `Level DESC`, `TotalXp DESC`, `SumaStats DESC`
+
+## 9. Evolucion posterior
 
 - Servicio de IA para sugerencia de puntos y retos
-- Servicio de combate automático
-- Módulo de generación visual o cosméticos más complejos
-- Moneda interna y tienda ligera
+- Servicio de combate automatico
+- Equipamiento manual de cosmeticos
+- Generacion automatica de retos

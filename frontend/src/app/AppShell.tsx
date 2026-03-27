@@ -1,0 +1,89 @@
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { StatusBadge } from '../components/StatusBadge';
+import { clearSession, getStoredUser } from '../utils/auth';
+
+const navItems = [
+  { to: '/', label: 'Arena', description: 'Tu estado y progreso actual', icon: '⚔' },
+  { to: '/activities/new', label: 'Registrar hazana', description: 'Nueva actividad estructurada o libre', icon: '✦' },
+  { to: '/validations', label: 'Validaciones', description: 'Aprobar, ajustar o rechazar', icon: '◈' },
+  { to: '/history', label: 'Historial', description: 'Registro de batallas cerradas', icon: '◉' },
+  { to: '/ranking', label: 'Ranking', description: 'Tabla de gloria de los Titanes', icon: '◆' },
+];
+
+const roleLabel: Record<string, string> = {
+  small: 'Titan Jr.',
+  middle: 'Titan',
+  big: 'Titan Mayor',
+};
+
+export function AppShell() {
+  const navigate = useNavigate();
+  const user = getStoredUser();
+  const roleTone =
+    user?.roleKey === 'small' ? 'approved'
+    : user?.roleKey === 'middle' ? 'adjusted'
+    : user?.roleKey === 'big' ? 'pending'
+    : 'neutral';
+
+  return (
+    <div className="layout">
+      <aside className="sidebar">
+        <div className="sidebar-top">
+          <Link className="brand brand-block" to="/">
+            <span className="eyebrow">Perez · Kombat</span>
+            <strong>PEREZ KOMBAT</strong>
+            <span className="muted" style={{ fontSize: '0.8rem' }}>Que gane el mejor.</span>
+          </Link>
+          <div className="user-card shell-user-card">
+            <div className="shell-user-copy">
+              <span className="eyebrow">Luchador activo</span>
+              <strong style={{ color: '#f0a820' }}>{user?.displayName ?? 'Invitado'}</strong>
+              <span style={{ fontSize: '0.85rem' }}>{roleLabel[user?.roleKey ?? ''] ?? user?.roleKey ?? 'guest'}</span>
+            </div>
+            <StatusBadge tone={roleTone}>{user?.roleKey ?? 'guest'}</StatusBadge>
+          </div>
+        </div>
+        <div className="sidebar-nav">
+          <span className="eyebrow">Menu</span>
+          <nav>
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+              >
+                <strong style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ opacity: 0.85, fontSize: '0.9em' }}>{item.icon}</span>
+                  {item.label}
+                </strong>
+                <span>{item.description}</span>
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+        <div className="sidebar-footer">
+          <div className="panel sidebar-note">
+            <span className="eyebrow">Demo local</span>
+            <strong style={{ color: '#c8a060' }}>Lista para batalla</strong>
+            <p className="muted">reset-demo.bat para volver al estado inicial.</p>
+          </div>
+          <button
+            className="ghost-button sidebar-logout"
+            onClick={() => {
+              clearSession();
+              navigate('/login');
+            }}
+          >
+            Abandonar arena
+          </button>
+        </div>
+      </aside>
+      <main className="content">
+        <div className="content-shell">
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  );
+}
