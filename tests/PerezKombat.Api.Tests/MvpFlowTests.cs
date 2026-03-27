@@ -15,8 +15,8 @@ public class MvpFlowTests
         using var factory = new PerezKombatApiFactory();
         using var client = factory.CreateClient();
 
-        var small = await LoginAsync(client, "small", "small123");
-        var middle = await LoginAsync(client, "middle", "middle123");
+        var small = await LoginAsync(client, "Josep", "Silver");
+        var middle = await LoginAsync(client, "Joan", "Sklen");
         var before = await GetAsync<CharacterResponse>(client, "/api/characters/me", middle.Token);
 
         var activity = await CreateActivityAsync(client, middle.Token, "cardio", "bici", 30, "Middle cardio");
@@ -37,8 +37,8 @@ public class MvpFlowTests
         using var factory = new PerezKombatApiFactory();
         using var client = factory.CreateClient();
 
-        var small = await LoginAsync(client, "small", "small123");
-        var middle = await LoginAsync(client, "middle", "middle123");
+        var small = await LoginAsync(client, "Josep", "Silver");
+        var middle = await LoginAsync(client, "Joan", "Sklen");
         var before = await GetAsync<CharacterResponse>(client, "/api/characters/me", small.Token);
 
         var activity = await CreateActivityAsync(client, small.Token, "study", "estudio", 40, "Small study");
@@ -54,8 +54,8 @@ public class MvpFlowTests
     }
 
     [Theory]
-    [InlineData("small", "small123")]
-    [InlineData("middle", "middle123")]
+    [InlineData("Josep", "Silver")]
+    [InlineData("Joan", "Sklen")]
     public async Task BigCanBeValidatedByAllowedRoles(string validatorUsername, string validatorPassword)
     {
         using var factory = new PerezKombatApiFactory();
@@ -80,7 +80,7 @@ public class MvpFlowTests
         using var client = factory.CreateClient();
 
         var big = await LoginAsync(client, "big", "big123");
-        var small = await LoginAsync(client, "small", "small123");
+        var small = await LoginAsync(client, "Josep", "Silver");
         var before = await GetAsync<CharacterResponse>(client, "/api/characters/me", big.Token);
 
         var activity = await CreateActivityAsync(client, big.Token, "free", "libre", 25, "Big free activity");
@@ -106,8 +106,8 @@ public class MvpFlowTests
         using var factory = new PerezKombatApiFactory();
         using var client = factory.CreateClient();
 
-        var middle = await LoginAsync(client, "middle", "middle123");
-        var small = await LoginAsync(client, "small", "small123");
+        var middle = await LoginAsync(client, "Joan", "Sklen");
+        var small = await LoginAsync(client, "Josep", "Silver");
         var activity = await CreateActivityAsync(client, middle.Token, "habit", "rutina", 15, "Rejected activity");
         var before = await GetAsync<CharacterResponse>(client, "/api/characters/me", middle.Token);
 
@@ -128,7 +128,7 @@ public class MvpFlowTests
         using var client = factory.CreateClient();
 
         var big = await LoginAsync(client, "big", "big123");
-        var small = await LoginAsync(client, "small", "small123");
+        var small = await LoginAsync(client, "Josep", "Silver");
 
         var approvedActivity = await CreateActivityAsync(client, big.Token, "strength", "gym", 18, "History approved");
         await PostAsync<ActivityResponse>(client, $"/api/activities/{approvedActivity.Id}/approve", null, small.Token);
@@ -163,8 +163,8 @@ public class MvpFlowTests
         using var factory = new PerezKombatApiFactory();
         using var client = factory.CreateClient();
 
-        var small = await LoginAsync(client, "small", "small123");
-        var middle = await LoginAsync(client, "middle", "middle123");
+        var small = await LoginAsync(client, "Josep", "Silver");
+        var middle = await LoginAsync(client, "Joan", "Sklen");
         var big = await LoginAsync(client, "big", "big123");
 
         var smallFree = await CreateActivityAsync(client, small.Token, "free", "libre", 20, "Ranking small");
@@ -203,9 +203,9 @@ public class MvpFlowTests
         var ranking = await GetListAsync<RankingItemResponse>(client, "/api/characters/ranking", small.Token);
 
         Assert.Equal(3, ranking.Count);
-        Assert.Equal("Hermano pequeno", ranking[0].DisplayName);
-        Assert.Equal("Hermano mediano", ranking[1].DisplayName);
-        Assert.Equal("Hermano mayor", ranking[2].DisplayName);
+        Assert.Equal("Titan Josep", ranking[0].DisplayName);
+        Assert.Equal("Titan Joan", ranking[1].DisplayName);
+        Assert.Equal("Titan Kevin", ranking[2].DisplayName);
         Assert.Equal(5, ranking[0].SumStats);
         Assert.Equal(4, ranking[1].SumStats);
     }

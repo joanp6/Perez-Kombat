@@ -6,6 +6,7 @@ import { LoadingState } from '../components/LoadingState';
 import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
+import { getCharacterFullBody } from '../features/shared/characterArt';
 import { api } from '../services/api';
 import type { Activity, Challenge, ChallengeProgress, Character } from '../types/api';
 import { getStoredUser } from '../utils/auth';
@@ -30,6 +31,7 @@ export function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const user = getStoredUser();
+  const characterFullBody = getCharacterFullBody(user?.roleKey);
 
   useEffect(() => {
     Promise.all([
@@ -86,12 +88,23 @@ export function DashboardPage() {
       {!loading && !error && data ? (
         <>
           <section className="panel dashboard-hero">
-            <div className="dashboard-hero-main">
-              <span className="eyebrow">Jugador activo</span>
-              <h2>{data.character.name}</h2>
-              <p className="muted">
-                {user?.displayName ?? 'Jugador'} | rol {user?.roleKey ?? 'sin sesion'} | avatar {data.character.avatarStage}
-              </p>
+            <div className={`dashboard-hero-intro${characterFullBody ? ' has-character-art' : ''}`}>
+              {characterFullBody ? (
+                <div className="dashboard-hero-art">
+                  <img
+                    className="dashboard-character-image"
+                    src={characterFullBody}
+                    alt={`Personaje principal de ${user?.displayName ?? data.character.name}`}
+                  />
+                </div>
+              ) : null}
+              <div className="dashboard-hero-main">
+                <span className="eyebrow">Jugador activo</span>
+                <h2>{data.character.name}</h2>
+                <p className="muted">
+                  {user?.displayName ?? 'Jugador'} | rol {user?.roleKey ?? 'sin sesion'} | avatar {data.character.avatarStage}
+                </p>
+              </div>
             </div>
             <div className="dashboard-hero-side">
               <MetricCard variant="card" label="Nivel actual" value={data.character.level} description={`XP total ${data.character.totalXp}`} />

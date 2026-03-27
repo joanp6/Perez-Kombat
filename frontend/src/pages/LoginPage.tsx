@@ -5,15 +5,15 @@ import { saveSession } from '../utils/auth';
 import { SectionHeader } from '../components/SectionHeader';
 
 const presets = [
-  { username: 'small', password: 'small123', label: 'Hermano pequeno' },
-  { username: 'middle', password: 'middle123', label: 'Hermano mediano' },
-  { username: 'big', password: 'big123', label: 'Hermano mayor' }
+  { username: 'Josep', password: 'Silver', label: 'Titan Josep' },
+  { username: 'Joan', password: 'Sklen', label: 'Titan Joan' },
+  { username: 'big', password: 'big123', label: 'Titan Kevin' }
 ];
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const [username, setUsername] = useState('small');
-  const [password, setPassword] = useState('small123');
+  const [username, setUsername] = useState('Josep');
+  const [password, setPassword] = useState('Silver');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 

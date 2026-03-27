@@ -14,18 +14,18 @@ public static class SeedData
         {
             var users = new[]
             {
-                new User { Username = "small", DisplayName = "Hermano pequeno", RoleKey = RoleKey.Small, PasswordHash = passwordService.Hash("small123") },
-                new User { Username = "middle", DisplayName = "Hermano mediano", RoleKey = RoleKey.Middle, PasswordHash = passwordService.Hash("middle123") },
-                new User { Username = "big", DisplayName = "Hermano mayor", RoleKey = RoleKey.Big, PasswordHash = passwordService.Hash("big123") }
+                new User { Username = "Josep", DisplayName = "Titan Josep", RoleKey = RoleKey.Small, PasswordHash = passwordService.Hash("Silver") },
+                new User { Username = "Joan", DisplayName = "Titan Joan", RoleKey = RoleKey.Middle, PasswordHash = passwordService.Hash("Sklen") },
+                new User { Username = "big", DisplayName = "Titan Kevin", RoleKey = RoleKey.Big, PasswordHash = passwordService.Hash("big123") }
             };
 
             dbContext.Users.AddRange(users);
             await dbContext.SaveChangesAsync();
 
             dbContext.Characters.AddRange(
-                new Character { UserId = users[0].Id, Name = "Scout Perez", AvatarStage = "novice" },
-                new Character { UserId = users[1].Id, Name = "Tactician Perez", AvatarStage = "novice" },
-                new Character { UserId = users[2].Id, Name = "Captain Perez", AvatarStage = "novice" });
+                new Character { UserId = users[0].Id, Name = "Titan Josep", AvatarStage = "novice" },
+                new Character { UserId = users[1].Id, Name = "Titan Joan", AvatarStage = "novice" },
+                new Character { UserId = users[2].Id, Name = "Titan Kevin", AvatarStage = "novice" });
         }
 
         if (!await dbContext.Challenges.AnyAsync())

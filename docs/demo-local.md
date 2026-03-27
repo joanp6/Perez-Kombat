@@ -16,9 +16,9 @@
 
 ## Usuarios demo
 
-- `small / small123`
-- `middle / middle123`
-- `big / big123`
+- `Josep / Silver` -> `Titan Josep`
+- `Joan / Sklen` -> `Titan Joan`
+- `big / big123` -> `Titan Kevin`
 
 ## Flujo MVP a demostrar
 
@@ -26,13 +26,13 @@
 
 ## Prueba manual corta
 
-1. Entra con `middle / middle123`
+1. Entra con `Joan / Sklen`
    - crea una actividad estructurada, por ejemplo `cardio / bici`
    - resultado esperado: queda pendiente
 
-2. Entra con `small / small123`
+2. Entra con `Josep / Silver`
    - abre `Validaciones`
-   - resultado esperado: ve la actividad de `middle`
+   - resultado esperado: ve la actividad de `Joan`
    - accion: `Aprobar propuesta`
    - resultado esperado: la actividad queda `approved`
 
@@ -40,7 +40,7 @@
    - crea una actividad libre, por ejemplo `free / libre`
    - resultado esperado: queda pendiente
 
-4. Entra con `small / small123` o `middle / middle123`
+4. Entra con `Josep / Silver` o `Joan / Sklen`
    - abre `Validaciones`
    - resultado esperado: ve la actividad libre de `big`
    - accion: `Aprobar con ajuste`
@@ -50,7 +50,7 @@
    - abre `History`
    - resultado esperado: ve la actividad aprobada o ajustada con estado final, XP final y comentario del validador si existe
 
-6. Entra con `small / small123`
+6. Entra con `Josep / Silver`
    - abre `Ranking`
    - resultado esperado: el orden refleja el progreso aplicado
 

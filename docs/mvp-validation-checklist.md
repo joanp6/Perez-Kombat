@@ -34,23 +34,23 @@
 
 ## Prueba manual guiada
 
-1. `middle / middle123`
+1. `Joan / Sklen`
    - registra una actividad estructurada, por ejemplo `cardio / bici`
    - resultado esperado: queda `pending`
 
-2. `small / small123`
+2. `Josep / Silver`
    - abre Validaciones
-   - resultado esperado: ve la actividad de `middle`
+   - resultado esperado: ve la actividad de `Joan`
    - accion: `Aprobar propuesta`
    - resultado esperado: la actividad pasa a `approved`
 
-3. `small / small123`
+3. `Josep / Silver`
    - registra una actividad estructurada, por ejemplo `study / estudio`
    - resultado esperado: queda `pending`
 
-4. `middle / middle123`
+4. `Joan / Sklen`
    - abre Validaciones
-   - resultado esperado: ve la actividad de `small`
+   - resultado esperado: ve la actividad de `Josep`
    - accion: `Aprobar propuesta`
    - resultado esperado: la actividad pasa a `approved`
 
@@ -58,7 +58,7 @@
    - registra una actividad estructurada
    - resultado esperado: queda `pending`
 
-6. `small / small123` o `middle / middle123`
+6. `Josep / Silver` o `Joan / Sklen`
    - abre Validaciones
    - resultado esperado: cualquiera de los dos ve la actividad de `big`
 
@@ -66,25 +66,25 @@
    - registra una actividad libre, por ejemplo `free / libre`
    - resultado esperado: queda `pending`
 
-8. `small / small123`
+8. `Josep / Silver`
    - abre Validaciones
    - resultado esperado: en la actividad libre aparece `Aprobar con ajuste`
    - accion: ajustar y aprobar
    - resultado esperado: la actividad pasa a `adjusted`
 
-9. `middle / middle123`
+9. `Joan / Sklen`
    - registra una actividad estructurada o libre para rechazar
    - resultado esperado: queda `pending`
 
-10. `small / small123`
+10. `Josep / Silver`
    - abre Validaciones
    - accion: `Rechazar`
    - resultado esperado: la actividad pasa a `rejected` y el XP del autor no cambia
 
-11. `small`, `middle` y `big`
+11. `Josep`, `Joan` y `big`
    - revisan `History`
    - resultado esperado: se ven los estados finales y el XP/comentario asociado
 
-12. `small / small123`
+12. `Josep / Silver`
    - revisa `Ranking`
    - resultado esperado: el orden refleja el progreso aplicado

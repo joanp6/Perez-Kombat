@@ -20,8 +20,8 @@ public class ValidationGuardrailTests
         using var factory = new PerezKombatApiFactory();
         using var client = factory.CreateClient();
 
-        var middle = await LoginAsync(client, "middle", "middle123");
-        var small = await LoginAsync(client, "small", "small123");
+        var middle = await LoginAsync(client, "Joan", "Sklen");
+        var small = await LoginAsync(client, "Josep", "Silver");
 
         var activity = await CreateActivityAsync(client, middle.Token, "cardio", "bici", 30, "Approve twice");
         await PostAsync<ActivityResponse>(client, $"/api/activities/{activity.Id}/approve", null, small.Token);
@@ -37,7 +37,7 @@ public class ValidationGuardrailTests
         using var client = factory.CreateClient();
 
         var big = await LoginAsync(client, "big", "big123");
-        var small = await LoginAsync(client, "small", "small123");
+        var small = await LoginAsync(client, "Josep", "Silver");
 
         var activity = await CreateActivityAsync(client, big.Token, "free", "libre", 25, "Adjust twice");
         await PostAsync<ActivityResponse>(client, $"/api/activities/{activity.Id}/adjust", CreateAdjustmentPayload("Primer ajuste"), small.Token);
@@ -52,8 +52,8 @@ public class ValidationGuardrailTests
         using var factory = new PerezKombatApiFactory();
         using var client = factory.CreateClient();
 
-        var middle = await LoginAsync(client, "middle", "middle123");
-        var small = await LoginAsync(client, "small", "small123");
+        var middle = await LoginAsync(client, "Joan", "Sklen");
+        var small = await LoginAsync(client, "Josep", "Silver");
 
         var activity = await CreateActivityAsync(client, middle.Token, "strength", "gym", 20, "Reject after approve");
         await PostAsync<ActivityResponse>(client, $"/api/activities/{activity.Id}/approve", null, small.Token);
@@ -69,7 +69,7 @@ public class ValidationGuardrailTests
         using var client = factory.CreateClient();
 
         var big = await LoginAsync(client, "big", "big123");
-        var small = await LoginAsync(client, "small", "small123");
+        var small = await LoginAsync(client, "Josep", "Silver");
 
         var activity = await CreateActivityAsync(client, big.Token, "free", "libre", 20, "Reject after adjust");
         await PostAsync<ActivityResponse>(client, $"/api/activities/{activity.Id}/adjust", CreateAdjustmentPayload("Ajustada"), small.Token);
@@ -84,8 +84,8 @@ public class ValidationGuardrailTests
         using var factory = new PerezKombatApiFactory();
         using var client = factory.CreateClient();
 
-        var middle = await LoginAsync(client, "middle", "middle123");
-        var small = await LoginAsync(client, "small", "small123");
+        var middle = await LoginAsync(client, "Joan", "Sklen");
+        var small = await LoginAsync(client, "Josep", "Silver");
 
         var activity = await CreateActivityAsync(client, middle.Token, "study", "estudio", 40, "Approve after reject");
         await PostAsync<ActivityResponse>(client, $"/api/activities/{activity.Id}/reject", new { comment = "Rechazada" }, small.Token);
@@ -101,7 +101,7 @@ public class ValidationGuardrailTests
         using var client = factory.CreateClient();
 
         var big = await LoginAsync(client, "big", "big123");
-        var small = await LoginAsync(client, "small", "small123");
+        var small = await LoginAsync(client, "Josep", "Silver");
 
         var activity = await CreateActivityAsync(client, big.Token, "free", "libre", 20, "Adjust after reject");
         await PostAsync<ActivityResponse>(client, $"/api/activities/{activity.Id}/reject", new { comment = "Rechazada" }, small.Token);
@@ -116,8 +116,8 @@ public class ValidationGuardrailTests
         using var factory = new PerezKombatApiFactory();
         using var client = factory.CreateClient();
 
-        var middle = await LoginAsync(client, "middle", "middle123");
-        var small = await LoginAsync(client, "small", "small123");
+        var middle = await LoginAsync(client, "Joan", "Sklen");
+        var small = await LoginAsync(client, "Josep", "Silver");
 
         var activity = await CreateActivityAsync(client, middle.Token, "strength", "gym", 20, "Structured adjust");
 
@@ -132,7 +132,7 @@ public class ValidationGuardrailTests
         using var client = factory.CreateClient();
 
         var big = await LoginAsync(client, "big", "big123");
-        var small = await LoginAsync(client, "small", "small123");
+        var small = await LoginAsync(client, "Josep", "Silver");
 
         var activity = await CreateActivityAsync(client, big.Token, "free", "libre", 20, "Free approve");
 
@@ -146,7 +146,7 @@ public class ValidationGuardrailTests
         using var factory = new PerezKombatApiFactory();
         using var client = factory.CreateClient();
 
-        var small = await LoginAsync(client, "small", "small123");
+        var small = await LoginAsync(client, "Josep", "Silver");
         var activity = await CreateActivityAsync(client, small.Token, "study", "estudio", 15, "Own activity");
 
         using var response = await PostForResponseAsync(client, $"/api/activities/{activity.Id}/approve", null, small.Token);

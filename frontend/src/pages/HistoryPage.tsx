@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { EmptyState } from '../components/EmptyState';
 import { FeedbackBanner } from '../components/FeedbackBanner';
 import { LoadingState } from '../components/LoadingState';
@@ -12,6 +12,11 @@ export function HistoryPage() {
   const [items, setItems] = useState<HistoryItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const summary = useMemo(() => ({
+    approved: items.filter((item) => item.status === 'approved').length,
+    adjusted: items.filter((item) => item.status === 'adjusted').length,
+    rejected: items.filter((item) => item.status === 'rejected').length
+  }), [items]);
 
   useEffect(() => {
     api.history()
@@ -28,6 +33,13 @@ export function HistoryPage() {
       />
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       {loading ? <LoadingState label="Cargando historial..." /> : null}
+      {!loading && !error ? (
+        <section className="page-summary-grid">
+          <MetricCard variant="card" label="Registros" value={items.length} description="Actividades ya cerradas" />
+          <MetricCard variant="card" label="Approved" value={summary.approved} description="Propuesta aceptada" />
+          <MetricCard variant="card" label="Adjusted / Rejected" value={`${summary.adjusted} / ${summary.rejected}`} description="Ajustadas y rechazadas" />
+        </section>
+      ) : null}
       {!loading && !error && items.length === 0 ? (
         <EmptyState
           title="Todavia no hay actividad validada."
@@ -35,7 +47,15 @@ export function HistoryPage() {
         />
       ) : null}
       {!loading && !error && items.length > 0 ? (
-        <section className="panel">
+        <section className="panel table-shell">
+          <div className="table-shell-header">
+            <div>
+              <span className="eyebrow">Registro historico</span>
+              <h2>Historial completo</h2>
+              <p className="muted">Consulta el estado final, el XP aplicado y el comentario del validador.</p>
+            </div>
+            <StatusBadge tone="completed">{items.length} entradas</StatusBadge>
+          </div>
           <table className="table">
             <thead>
               <tr>

@@ -71,7 +71,8 @@ app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 
 app.MapPost("/api/auth/login", async (LoginRequest request, AppDbContext db, PasswordService passwordService, TokenService tokenService) =>
 {
-    var user = await db.Users.SingleOrDefaultAsync(x => x.Username == request.Username.Trim().ToLower());
+    var normalizedUsername = request.Username.Trim().ToLowerInvariant();
+    var user = await db.Users.SingleOrDefaultAsync(x => x.Username.ToLower() == normalizedUsername);
     if (user is null || !passwordService.Verify(request.Password, user.PasswordHash))
     {
         return Results.Unauthorized();

@@ -24,7 +24,7 @@ La v1 no pretende cubrir todavia:
 
 ## Funcionalidades de la v1
 
-- `Login demo`: acceso con credenciales seed para `small`, `middle` y `big`
+- `Login demo`: acceso con credenciales seed para `Josep`, `Joan` y `big`
 - `Registro de actividades`: alta de actividades estructuradas y libres
 - `Validacion entre roles`: reglas cruzadas entre hermanos para decidir quien puede validar a quien
 - `Approve / Adjust / Reject`:
@@ -90,9 +90,9 @@ start-dev.bat
 
 ### Credenciales demo
 
-- `small / small123`
-- `middle / middle123`
-- `big / big123`
+- `Josep / Silver` -> `Titan Josep`
+- `Joan / Sklen` -> `Titan Joan`
+- `big / big123` -> `Titan Kevin`
 
 Para el detalle completo de arranque y reseteo:
 - [docs/demo-local.md](docs/demo-local.md)
@@ -101,13 +101,13 @@ Para el detalle completo de arranque y reseteo:
 
 Checklist corta de punta a punta:
 
-1. entra con `middle / middle123`
+1. entra con `Joan / Sklen`
 2. registra una actividad estructurada
-3. entra con `small / small123`
+3. entra con `Josep / Silver`
 4. abre `Validaciones` y aprueba la actividad
 5. entra con `big / big123`
 6. registra una actividad libre
-7. entra con `small` o `middle` y ajusta esa actividad
+7. entra con `Josep` o `Joan` y ajusta esa actividad
 8. revisa `History`
 9. revisa `Ranking`
 

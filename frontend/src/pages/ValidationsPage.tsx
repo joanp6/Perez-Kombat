@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { EmptyState } from '../components/EmptyState';
 import { FeedbackBanner } from '../components/FeedbackBanner';
 import { LoadingState } from '../components/LoadingState';
@@ -46,6 +46,14 @@ export function ValidationsPage() {
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const summary = useMemo(() => {
+    const freeItems = items.filter((activity) => activity.isFreeActivity).length;
+    return {
+      total: items.length,
+      freeItems,
+      structuredItems: items.length - freeItems
+    };
+  }, [items]);
 
   async function load() {
     setLoading(true);
@@ -87,6 +95,13 @@ export function ValidationsPage() {
       />
       {feedback ? <FeedbackBanner tone="success">{feedback}</FeedbackBanner> : null}
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
+      {!loading ? (
+        <section className="page-summary-grid">
+          <MetricCard variant="card" label="Pendientes totales" value={summary.total} description="Cola visible para este usuario" />
+          <MetricCard variant="card" label="Libres" value={summary.freeItems} description="Requieren ajuste manual" />
+          <MetricCard variant="card" label="Estructuradas" value={summary.structuredItems} description="Pueden aprobarse con propuesta" />
+        </section>
+      ) : null}
       <div className="grid">
         {loading ? <LoadingState label="Cargando cola de validaciones..." /> : null}
         {!loading && items.length === 0 ? (
@@ -99,18 +114,30 @@ export function ValidationsPage() {
           const adjustment = initialAdjust(activity);
 
           return (
-            <article className="panel" key={activity.id}>
-              <div className="inline-actions">
-                <StatusBadge tone="pending">pending</StatusBadge>
-                <StatusBadge tone={activity.isFreeActivity ? 'adjusted' : 'approved'}>
-                  {activity.isFreeActivity ? 'libre' : 'estructurada'}
-                </StatusBadge>
+            <article className="panel record-card" key={activity.id}>
+              <div className="record-card-header">
+                <div>
+                  <span className="eyebrow">Actividad pendiente</span>
+                  <h2>{activity.title}</h2>
+                  <p className="muted">
+                    {activity.authorDisplayName} | {activity.activityDate} | {activity.amountValue} {activity.amountUnit}
+                  </p>
+                </div>
+                <div className="record-card-badges">
+                  <StatusBadge tone="pending">pending</StatusBadge>
+                  <StatusBadge tone={activity.isFreeActivity ? 'adjusted' : 'approved'}>
+                    {activity.isFreeActivity ? 'libre' : 'estructurada'}
+                  </StatusBadge>
+                </div>
               </div>
-              <h2>{activity.title}</h2>
-              <p className="muted">
-                {activity.authorDisplayName} | {activity.category}/{activity.type} | {activity.amountValue} {activity.amountUnit}
-              </p>
-              <p>{activity.description || 'Sin comentario adicional.'}</p>
+              <div className="record-card-meta">
+                <span>{activity.category}/{activity.type}</span>
+                <span>Intensidad {activity.intensity}</span>
+                <span>{activity.isFreeActivity ? 'Validacion con adjust' : 'Validacion con approve'}</span>
+              </div>
+              <div className="record-card-body">
+                <p>{activity.description || 'Sin comentario adicional.'}</p>
+              </div>
               <div className="detail-list">
                 <MetricCard
                   variant="card"
@@ -127,7 +154,7 @@ export function ValidationsPage() {
                   }
                 />
               </div>
-              <div className="inline-actions">
+              <div className="record-card-footer">
                 {!activity.isFreeActivity ? (
                   <button
                     className="primary-button"

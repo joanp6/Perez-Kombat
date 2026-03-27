@@ -11,8 +11,8 @@ Inicia sesion con uno de los tres usuarios seed.
 **Request**
 ```json
 {
-  "username": "middle",
-  "password": "middle123"
+  "username": "Joan",
+  "password": "Sklen"
 }
 ```
 
@@ -22,8 +22,8 @@ Inicia sesion con uno de los tres usuarios seed.
   "token": "jwt-token",
   "user": {
     "id": 2,
-    "username": "middle",
-    "displayName": "Hermano mediano",
+    "username": "Joan",
+    "displayName": "Titan Joan",
     "roleKey": "middle"
   }
 }
