@@ -4,7 +4,8 @@ import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { api } from '../services/api';
-import type { Intensity } from '../types/api';
+import type { Intensity, RoleKey } from '../types/api';
+import { getStoredUser } from '../utils/auth';
 
 const presets = [
   { category: 'cardio', type: 'bici', amountUnit: 'minutes' },
@@ -33,6 +34,17 @@ function getApiErrorMessage(err: unknown, fallback: string) {
   return err.message || fallback;
 }
 
+function getValidationHint(roleKey?: RoleKey | null) {
+  switch (roleKey) {
+    case 'small':
+      return 'Como Josep, lo normal es que Joan vea esta actividad en su cola de validaciones.';
+    case 'middle':
+      return 'Como Joan, lo normal es que Josep vea esta actividad en su cola de validaciones.';
+    default:
+      return 'La actividad seguira el flujo normal del MVP segun el rol que la haya creado.';
+  }
+}
+
 export function NewActivityPage() {
   const [category, setCategory] = useState('cardio');
   const [type, setType] = useState('bici');
@@ -44,9 +56,11 @@ export function NewActivityPage() {
   const [createdMessage, setCreatedMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const user = getStoredUser();
 
   const generatedTitle = useMemo(() => `${type} ${amountValue} ${amountUnit}`.trim(), [type, amountValue, amountUnit]);
   const isFreeSelection = category === 'free';
+  const validationHint = getValidationHint(user?.roleKey);
 
   function syncPreset(nextCategory: string, nextType: string) {
     const found = presets.find((preset) => preset.category === nextCategory && preset.type === nextType);
@@ -93,12 +107,19 @@ export function NewActivityPage() {
       />
       {createdMessage ? <FeedbackBanner tone="success">{createdMessage}</FeedbackBanner> : null}
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
+      {!error ? <FeedbackBanner tone="info">{validationHint}</FeedbackBanner> : null}
       <section className="page-summary-grid">
         <MetricCard
           variant="card"
           label="Tipo actual"
           value={isFreeSelection ? 'Actividad libre' : 'Actividad estructurada'}
           description={isFreeSelection ? 'Se resolvera con adjust manual' : 'Se resolvera con approve y propuesta automatica'}
+        />
+        <MetricCard
+          variant="card"
+          label="Validador probable"
+          value={user?.roleKey === 'small' ? 'Joan' : user?.roleKey === 'middle' ? 'Josep' : 'Cola general'}
+          description={isFreeSelection ? 'La actividad libre pedira adjust manual' : 'La estructurada entrara con propuesta'}
         />
         <MetricCard variant="card" label="Titulo generado" value={generatedTitle} description={`${amountValue} ${amountUnit} | intensidad ${intensity}`} />
         <MetricCard variant="card" label="Fecha seleccionada" value={activityDate} description={`Preset activo ${category}/${type}`} />
@@ -246,6 +267,7 @@ export function NewActivityPage() {
                 ? 'Utiliza esta opcion cuando no exista un preset estructurado que represente bien la actividad.'
                 : 'Mantiene el flujo normal del MVP y deja la propuesta automatica preparada para validacion.'}
             </p>
+            <p className="muted">{validationHint}</p>
           </div>
         </aside>
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChallengeCard } from '../components/ChallengeCard';
 import { EmptyState } from '../components/EmptyState';
 import { FeedbackBanner } from '../components/FeedbackBanner';
 import { LoadingState } from '../components/LoadingState';
@@ -89,6 +90,28 @@ export function DashboardPage() {
     return { nextLevelXp, xpIntoLevel, xpForLevel, xpToNextLevel, progressPercent };
   }, [data]);
 
+  const challengeSummary = useMemo(() => {
+    if (!data) {
+      return { active: 0, closeToComplete: 0 };
+    }
+
+    return data.challenges.reduce(
+      (summary, challenge) => {
+        const current = data.progress.find((item) => item.challengeId === challenge.id);
+        const progressValue = current?.progressValue ?? 0;
+        const pct = challenge.targetValue ? progressValue / challenge.targetValue : 0;
+
+        summary.active += 1;
+        if (current?.status !== 'completed' && pct >= 0.6) {
+          summary.closeToComplete += 1;
+        }
+
+        return summary;
+      },
+      { active: 0, closeToComplete: 0 }
+    );
+  }, [data]);
+
   return (
     <>
       <SectionHeader
@@ -170,6 +193,27 @@ export function DashboardPage() {
             ))}
           </section>
 
+          <section className="page-summary-grid">
+            <MetricCard
+              variant="card"
+              label="Retos activos"
+              value={challengeSummary.active}
+              description={`${challengeSummary.closeToComplete} cerca de cerrar`}
+            />
+            <MetricCard
+              variant="card"
+              label="Actividad reciente"
+              value={data.recentActivities.length}
+              description="Ultimos registros cargados en esta arena"
+            />
+            <MetricCard
+              variant="card"
+              label="Pendientes visibles"
+              value={data.pendingItems.length}
+              description="Acciones de validacion abiertas para este usuario"
+            />
+          </section>
+
           <section>
             <div style={{ marginBottom: '12px' }}>
               <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Atributos del Titan</h2>
@@ -203,32 +247,22 @@ export function DashboardPage() {
               <div className="dashboard-section-header">
                 <div>
                   <h2>Retos activos</h2>
-                  <p className="muted">Objetivos semanales en curso.</p>
+                  <p className="muted">Objetivos semanales que empujan nivel y stats.</p>
                 </div>
+                <StatusBadge tone={challengeSummary.closeToComplete ? 'pending' : 'completed'}>
+                  {challengeSummary.closeToComplete ? `${challengeSummary.closeToComplete} a punto` : 'ritmo estable'}
+                </StatusBadge>
               </div>
               {data.challenges.length ? (
-                <div className="dashboard-list">
-                  {data.challenges.map((challenge) => {
-                    const current = data.progress.find((item) => item.challengeId === challenge.id);
-                    const pct = Math.min(100, Math.round(((current?.progressValue ?? 0) / challenge.targetValue) * 100));
-
-                    return (
-                      <article className="dashboard-list-item" key={challenge.id} style={{ flexDirection: 'column', gap: '10px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-                          <div>
-                            <strong>{challenge.title}</strong>
-                            <p className="muted" style={{ margin: '4px 0 0' }}>{challenge.description}</p>
-                          </div>
-                          <StatusBadge tone={current?.status ?? 'pending'}>
-                            {current?.progressValue ?? 0} / {challenge.targetValue}
-                          </StatusBadge>
-                        </div>
-                        <div className="stat-bar-track">
-                          <div className="stat-bar-fill discipline" style={{ width: `${pct}%` }} />
-                        </div>
-                      </article>
-                    );
-                  })}
+                <div className="dashboard-list challenge-list">
+                  {data.challenges.map((challenge) => (
+                    <ChallengeCard
+                      key={challenge.id}
+                      challenge={challenge}
+                      progress={data.progress.find((item) => item.challengeId === challenge.id)}
+                      compact
+                    />
+                  ))}
                 </div>
               ) : (
                 <EmptyState title="No hay retos activos." description="El seed de demo incluye retos semanales en esta zona." />

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
+import { ChallengeCard } from '../components/ChallengeCard';
 import { EmptyState } from '../components/EmptyState';
 import { FeedbackBanner } from '../components/FeedbackBanner';
 import { LoadingState } from '../components/LoadingState';
@@ -8,7 +9,7 @@ import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { getCharacterFullBody, getCharacterPortrait } from '../features/shared/characterArt';
 import { api } from '../services/api';
-import type { Challenge, ChallengeProgress, Character } from '../types/api';
+import type { Challenge, ChallengeProgress, Character, RoleKey } from '../types/api';
 import { getStoredUser } from '../utils/auth';
 
 type CharacterPageData = {
@@ -20,6 +21,7 @@ type CharacterPageData = {
 const quickLinks = [
   { to: '/activities/new', label: 'Registrar hazana', tone: 'primary' as const },
   { to: '/validations', label: 'Validaciones', tone: 'secondary' as const },
+  { to: '/history', label: 'Historial', tone: 'ghost' as const },
   { to: '/ranking', label: 'Ranking', tone: 'ghost' as const },
 ];
 
@@ -49,6 +51,45 @@ function StatBar({ label, value, variant, description }: StatBarProps) {
   );
 }
 
+function getRoleSummary(roleKey?: RoleKey | null) {
+  switch (roleKey) {
+    case 'small':
+      return {
+        title: 'Titan Josep',
+        loop: 'Tu circuito principal es registrar y despues recibir validacion de Joan.',
+        duel: 'Ritmo recomendado: actividades estructuradas frecuentes y libres con contexto claro.',
+      };
+    case 'middle':
+      return {
+        title: 'Titan Joan',
+        loop: 'Tu circuito principal es registrar y despues recibir validacion de Josep.',
+        duel: 'Ritmo recomendado: equilibrar actividad estructurada con lectura de la cola de Josep.',
+      };
+    default:
+      return {
+        title: 'Titan',
+        loop: 'Perfil general del personaje actual.',
+        duel: 'Sigue el flujo normal del MVP.',
+      };
+  }
+}
+
+function getStatInsights(character: Character) {
+  const stats = [
+    { key: 'physical', label: 'Fisico', value: character.physicalStat },
+    { key: 'endurance', label: 'Resistencia', value: character.enduranceStat },
+    { key: 'intelligence', label: 'Inteligencia', value: character.intelligenceStat },
+    { key: 'discipline', label: 'Disciplina', value: character.disciplineStat },
+  ];
+
+  const sorted = [...stats].sort((a, b) => b.value - a.value);
+
+  return {
+    strongest: sorted[0],
+    weakest: sorted[sorted.length - 1],
+  };
+}
+
 export function CharacterPage() {
   const [data, setData] = useState<CharacterPageData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +97,7 @@ export function CharacterPage() {
   const user = getStoredUser();
   const characterFullBody = getCharacterFullBody(user?.roleKey);
   const characterPortrait = getCharacterPortrait(user?.roleKey);
+  const roleSummary = getRoleSummary(user?.roleKey);
 
   useEffect(() => {
     Promise.all([api.character(), api.activeChallenges(), api.challengeProgress()])
@@ -86,11 +128,37 @@ export function CharacterPage() {
     };
   }, [data]);
 
+  const challengeSummary = useMemo(() => {
+    if (!data) {
+      return { active: 0, closeToComplete: 0, completed: 0 };
+    }
+
+    return data.challenges.reduce(
+      (summary, challenge) => {
+        const current = data.progress.find((item) => item.challengeId === challenge.id);
+        const progressValue = current?.progressValue ?? 0;
+        const pct = challenge.targetValue ? progressValue / challenge.targetValue : 0;
+
+        summary.active += 1;
+        if (current?.status === 'completed') {
+          summary.completed += 1;
+        } else if (pct >= 0.6) {
+          summary.closeToComplete += 1;
+        }
+
+        return summary;
+      },
+      { active: 0, closeToComplete: 0, completed: 0 }
+    );
+  }, [data]);
+
+  const statInsights = useMemo(() => (data?.character ? getStatInsights(data.character) : null), [data]);
+
   return (
     <>
       <SectionHeader
         title="Personaje"
-        description="Perfil del Titan, atributos, progreso visual y retos activos del personaje actual."
+        description="Hoja del Titan actual: progreso, atributos, ritmo de mejora y retos que empujan la siguiente subida."
       />
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       {loading ? <LoadingState label="Cargando personaje..." /> : null}
@@ -107,15 +175,17 @@ export function CharacterPage() {
                 )}
 
                 <div className="character-identity-copy">
-                  <span className="eyebrow">Titan actual</span>
+                  <span className="eyebrow">{roleSummary.title}</span>
                   <h2>{data.character.name}</h2>
                   <p className="muted">
                     {user?.displayName ?? 'Jugador'} | rol {user?.roleKey ?? 'sin sesion'} | etapa {data.character.avatarStage}
                   </p>
                   <div className="inline-actions">
                     <StatusBadge tone="approved">Nivel {data.character.level}</StatusBadge>
-                    <StatusBadge tone={data.character.cosmetics.length ? 'completed' : 'pending'}>
-                      {data.character.cosmetics.length ? `${data.character.cosmetics.length} cosmeticos` : 'sin cosmeticos'}
+                    <StatusBadge tone={challengeSummary.closeToComplete ? 'pending' : 'completed'}>
+                      {challengeSummary.closeToComplete
+                        ? `${challengeSummary.closeToComplete} retos calientes`
+                        : 'ritmo estable'}
                     </StatusBadge>
                   </div>
                 </div>
@@ -134,6 +204,23 @@ export function CharacterPage() {
                   </div>
                 </div>
               ) : null}
+
+              <div className="character-hero-notes">
+                <div className="panel character-note-card">
+                  <span className="eyebrow">Loop principal</span>
+                  <strong>{roleSummary.loop}</strong>
+                  <p className="muted">{roleSummary.duel}</p>
+                </div>
+                <div className="panel character-note-card">
+                  <span className="eyebrow">Atributo dominante</span>
+                  <strong>{statInsights?.strongest.label ?? 'Sin datos'}</strong>
+                  <p className="muted">
+                    {statInsights
+                      ? `Tu punto mas alto ahora mismo es ${statInsights.strongest.label.toLowerCase()} (${statInsights.strongest.value}).`
+                      : 'Sin lectura disponible.'}
+                  </p>
+                </div>
+              </div>
             </div>
 
             {characterFullBody ? (
@@ -144,16 +231,45 @@ export function CharacterPage() {
           </section>
 
           <section className="page-summary-grid">
-            <MetricCard variant="card" label="XP total" value={data.character.totalXp} description={`Siguiente hito: ${levelSummary?.nextLevelXp ?? 100} XP`} />
-            <MetricCard variant="card" label="Etapa visual" value={data.character.avatarStage} description="Estado actual del avatar" />
-            <MetricCard variant="card" label="Cosmeticos" value={data.character.cosmetics.length} description={data.character.cosmetics.length ? 'Desbloqueos activos del personaje' : 'Aun no hay desbloqueos'} />
+            <MetricCard
+              variant="card"
+              label="XP total"
+              value={data.character.totalXp}
+              description={`Siguiente hito: ${levelSummary?.nextLevelXp ?? 100} XP`}
+            />
+            <MetricCard
+              variant="card"
+              label="Retos activos"
+              value={challengeSummary.active}
+              description={`${challengeSummary.closeToComplete} cerca de cerrar`}
+            />
+            <MetricCard
+              variant="card"
+              label="Atributo dominante"
+              value={statInsights?.strongest.label ?? 'Sin datos'}
+              description={statInsights ? `${statInsights.strongest.value} puntos actuales` : 'Sin lectura disponible'}
+            />
+            <MetricCard
+              variant="card"
+              label="A vigilar"
+              value={statInsights?.weakest.label ?? 'Sin datos'}
+              description={statInsights ? `${statInsights.weakest.value} puntos actuales` : 'Sin lectura disponible'}
+            />
+            <MetricCard
+              variant="card"
+              label="Cosmeticos"
+              value={data.character.cosmetics.length}
+              description={data.character.cosmetics.length ? 'Desbloqueos activos del personaje' : 'Aun no hay desbloqueos'}
+            />
           </section>
 
           <section className="character-quick-links">
             {quickLinks.map((link) => (
               <Link
                 key={link.to}
-                className={`dashboard-quick-link ${link.tone === 'primary' ? 'primary-button' : link.tone === 'secondary' ? 'secondary-button' : 'ghost-button'}`}
+                className={`dashboard-quick-link ${
+                  link.tone === 'primary' ? 'primary-button' : link.tone === 'secondary' ? 'secondary-button' : 'ghost-button'
+                }`}
                 to={link.to}
               >
                 {link.label}
@@ -166,7 +282,7 @@ export function CharacterPage() {
               <div className="dashboard-section-header">
                 <div>
                   <h2>Atributos</h2>
-                  <p className="muted">Lectura rapida del estado actual del personaje.</p>
+                  <p className="muted">Lectura rapida del estado actual y del margen de mejora del personaje.</p>
                 </div>
               </div>
               <div className="grid stats">
@@ -175,56 +291,68 @@ export function CharacterPage() {
                 <StatBar label="Inteligencia" value={data.character.intelligenceStat} variant="intelligence" description="Aprendizaje y estudio" />
                 <StatBar label="Disciplina" value={data.character.disciplineStat} variant="discipline" description="Constancia y habitos" />
               </div>
-              <div className="detail-list">
-                <MetricCard
-                  variant="card"
-                  label="Cosmeticos desbloqueados"
-                  value={data.character.cosmetics.length}
-                  description={data.character.cosmetics.length ? data.character.cosmetics.map((cosmetic) => cosmetic.cosmeticKey).join(', ') : 'Todavia no hay cosmeticos desbloqueados.'}
-                />
-              </div>
             </section>
 
             <section className="panel character-panel">
               <div className="dashboard-section-header">
                 <div>
-                  <h2>Retos activos</h2>
-                  <p className="muted">Progreso actual y recompensa visible por reto.</p>
+                  <h2>Lectura tactica</h2>
+                  <p className="muted">Resumen corto del momento actual del Titan dentro del bucle del MVP.</p>
                 </div>
               </div>
-              {data.challenges.length ? (
-                <div className="character-challenge-list">
-                  {data.challenges.map((challenge) => {
-                    const current = data.progress.find((item) => item.challengeId === challenge.id);
-                    const progressValue = current?.progressValue ?? 0;
-                    const pct = Math.min(100, Math.round((progressValue / challenge.targetValue) * 100));
-
-                    return (
-                      <article className="character-challenge-card" key={challenge.id}>
-                        <div className="character-challenge-header">
-                          <div>
-                            <strong>{challenge.title}</strong>
-                            <p className="muted">{challenge.description}</p>
-                          </div>
-                          <StatusBadge tone={current?.status ?? 'pending'}>
-                            {progressValue} / {challenge.targetValue}
-                          </StatusBadge>
-                        </div>
-                        <div className="stat-bar-track">
-                          <div className="stat-bar-fill discipline" style={{ width: `${pct}%` }} />
-                        </div>
-                        <div className="character-challenge-reward muted">
-                          Recompensa: +{challenge.bonusGeneralXp} XP y +{challenge.bonusStatXp} {challenge.bonusStatType}
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              ) : (
-                <EmptyState title="No hay retos activos." description="El seed de demo deberia mostrar retos semanales en esta zona." />
-              )}
+              <div className="detail-list">
+                <MetricCard
+                  variant="card"
+                  label="Subida siguiente"
+                  value={levelSummary ? `${levelSummary.xpToNextLevel} XP` : 'Sin datos'}
+                  description={levelSummary ? `Objetivo inmediato: nivel ${data.character.level + 1}` : 'Sin lectura disponible'}
+                />
+                <MetricCard
+                  variant="card"
+                  label="Retos completados"
+                  value={challengeSummary.completed}
+                  description="Objetivos ya cerrados en este ciclo"
+                />
+                <MetricCard
+                  variant="card"
+                  label="Cosmeticos desbloqueados"
+                  value={data.character.cosmetics.length}
+                  description={
+                    data.character.cosmetics.length
+                      ? data.character.cosmetics.map((cosmetic) => cosmetic.cosmeticKey).join(', ')
+                      : 'Todavia no hay cosmeticos desbloqueados.'
+                  }
+                />
+              </div>
             </section>
           </div>
+
+          <section className="panel character-panel">
+            <div className="dashboard-section-header">
+              <div>
+                <h2>Retos activos</h2>
+                <p className="muted">Objetivos que empujan nivel, stats y ritmo del personaje.</p>
+              </div>
+              <StatusBadge tone={challengeSummary.closeToComplete ? 'pending' : 'completed'}>
+                {challengeSummary.closeToComplete
+                  ? `${challengeSummary.closeToComplete} a punto`
+                  : `${challengeSummary.active} en marcha`}
+              </StatusBadge>
+            </div>
+            {data.challenges.length ? (
+              <div className="character-challenge-list">
+                {data.challenges.map((challenge) => (
+                  <ChallengeCard
+                    key={challenge.id}
+                    challenge={challenge}
+                    progress={data.progress.find((item) => item.challengeId === challenge.id)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <EmptyState title="No hay retos activos." description="El seed de demo deberia mostrar retos semanales en esta zona." />
+            )}
+          </section>
         </>
       ) : null}
     </>

@@ -629,6 +629,51 @@ textarea {
   gap: 16px;
 }
 
+.validation-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.validation-group,
+.validation-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.validation-group-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(200, 134, 10, 0.14);
+}
+
+.validation-group-header h2 {
+  margin: 6px 0 0;
+  color: #f0a820;
+}
+
+.validation-group-header p {
+  margin: 8px 0 0;
+}
+
+.validation-record-card {
+  background: rgba(28, 14, 4, 0.88);
+}
+
+.validation-guidance {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(12, 7, 2, 0.38);
+  border: 1px solid rgba(200, 134, 10, 0.12);
+}
+
 /* ============================================================
    DASHBOARD
    ============================================================ */
@@ -784,6 +829,68 @@ textarea {
   justify-content: flex-end;
 }
 
+.challenge-list {
+  gap: 12px;
+}
+
+.challenge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(12, 7, 2, 0.42);
+  border: 1px solid rgba(200, 134, 10, 0.12);
+}
+
+.challenge-card.compact {
+  background: rgba(18, 10, 3, 0.5);
+}
+
+.challenge-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.challenge-card-copy p {
+  margin: 4px 0 0;
+}
+
+.challenge-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.challenge-card-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.challenge-card-progress-copy {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.challenge-card-progress-copy strong {
+  color: #f0a820;
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.challenge-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #9a8060;
+  font-size: 0.9rem;
+}
+
 .character-hero {
   display: grid;
   gap: 18px;
@@ -796,6 +903,24 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.character-hero-notes {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.character-note-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: rgba(12, 7, 2, 0.48);
+}
+
+.character-note-card p {
+  margin: 0;
 }
 
 .character-identity {
@@ -1237,7 +1362,10 @@ pre.inline-code {
   }
 
   .record-card-header,
-  .table-shell-header {
+  .table-shell-header,
+  .validation-group-header,
+  .challenge-card-header,
+  .challenge-card-progress-copy {
     flex-direction: column;
   }
 
@@ -1256,5 +1384,15 @@ pre.inline-code {
 
   .form-panel-header {
     flex-direction: column;
+  }
+
+  .dashboard-hero-side,
+  .character-hero-notes {
+    grid-template-columns: 1fr;
+  }
+
+  .challenge-card-meta {
+    flex-direction: column;
+    gap: 6px;
   }
 }
