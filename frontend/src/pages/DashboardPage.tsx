@@ -20,11 +20,34 @@ type DashboardData = {
 };
 
 const quickLinks = [
-  { to: '/activities/new', label: 'Registrar actividad', tone: 'primary' as const },
+  { to: '/activities/new', label: 'Registrar hazana', tone: 'primary' as const },
   { to: '/validations', label: 'Validaciones', tone: 'secondary' as const },
   { to: '/history', label: 'Historial', tone: 'ghost' as const },
-  { to: '/ranking', label: 'Ranking', tone: 'ghost' as const }
+  { to: '/ranking', label: 'Ranking', tone: 'ghost' as const },
 ];
+
+const STAT_MAX = 20;
+
+type StatBarProps = {
+  label: string;
+  value: number;
+  variant: 'physical' | 'endurance' | 'intelligence' | 'discipline';
+};
+
+function StatBar({ label, value, variant }: StatBarProps) {
+  const pct = Math.min(100, Math.round((value / STAT_MAX) * 100));
+  return (
+    <div className="metric-card-card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <span className="eyebrow">{label}</span>
+        <strong style={{ fontFamily: "'Cinzel', Georgia, serif", color: '#f0a820', fontSize: '1.4rem' }}>{value}</strong>
+      </div>
+      <div className="stat-bar-track">
+        <div className={`stat-bar-fill ${variant}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
 
 export function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -39,26 +62,17 @@ export function DashboardPage() {
       api.activeChallenges(),
       api.challengeProgress(),
       api.pendingValidation(),
-      api.myActivities()
+      api.myActivities(),
     ])
       .then(([character, challenges, progress, pendingItems, recentActivities]) => {
-        setData({
-          character,
-          challenges,
-          progress,
-          pendingItems,
-          recentActivities: recentActivities.slice(0, 4)
-        });
+        setData({ character, challenges, progress, pendingItems, recentActivities: recentActivities.slice(0, 4) });
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'No se pudo cargar el dashboard principal.'))
+      .catch((err) => setError(err instanceof Error ? err.message : 'No se pudo cargar el arena.'))
       .finally(() => setLoading(false));
   }, []);
 
   const levelSummary = useMemo(() => {
-    if (!data?.character) {
-      return null;
-    }
-
+    if (!data?.character) return null;
     const { level, totalXp } = data.character;
     const currentLevelStartXp = Math.max(0, (level - 1) * 100);
     const nextLevelXp = level * 100;
@@ -66,27 +80,21 @@ export function DashboardPage() {
     const xpForLevel = Math.max(1, nextLevelXp - currentLevelStartXp);
     const progressPercent = Math.max(0, Math.min(100, (xpIntoLevel / xpForLevel) * 100));
     const xpToNextLevel = Math.max(0, nextLevelXp - totalXp);
-
-    return {
-      nextLevelXp,
-      xpIntoLevel,
-      xpForLevel,
-      xpToNextLevel,
-      progressPercent
-    };
+    return { nextLevelXp, xpIntoLevel, xpForLevel, xpToNextLevel, progressPercent };
   }, [data]);
 
   return (
     <>
       <SectionHeader
-        title="Dashboard"
-        description="Vista principal del jugador, progreso del personaje, accesos rapidos y estado general del MVP."
+        title="Arena"
+        description="Tu estado actual en la batalla. Registra hazanas, valida a tus rivales y sube en el ranking."
       />
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
-      {loading ? <LoadingState label="Cargando dashboard..." /> : null}
+      {loading ? <LoadingState label="Cargando arena..." /> : null}
 
       {!loading && !error && data ? (
         <>
+          {/* HERO — personaje + nivel + barra XP */}
           <section className="panel dashboard-hero">
             <div className={`dashboard-hero-intro${characterFullBody ? ' has-character-art' : ''}`}>
               {characterFullBody ? (
@@ -94,48 +102,49 @@ export function DashboardPage() {
                   <img
                     className="dashboard-character-image"
                     src={characterFullBody}
-                    alt={`Personaje principal de ${user?.displayName ?? data.character.name}`}
+                    alt={`${data.character.name}`}
                   />
                 </div>
               ) : null}
               <div className="dashboard-hero-main">
-                <span className="eyebrow">Jugador activo</span>
+                <span className="eyebrow">Titan activo</span>
                 <h2>{data.character.name}</h2>
-                <p className="muted">
-                  {user?.displayName ?? 'Jugador'} | rol {user?.roleKey ?? 'sin sesion'} | avatar {data.character.avatarStage}
+                <p className="muted" style={{ marginBottom: '12px' }}>
+                  {user?.displayName ?? 'Jugador'} &nbsp;·&nbsp; Rol: {user?.roleKey ?? '?'} &nbsp;·&nbsp; Etapa {data.character.avatarStage}
                 </p>
-              </div>
-            </div>
-            <div className="dashboard-hero-side">
-              <MetricCard variant="card" label="Nivel actual" value={data.character.level} description={`XP total ${data.character.totalXp}`} />
-              <MetricCard
-                variant="card"
-                label="Pendientes por validar"
-                value={data.pendingItems.length}
-                description={data.pendingItems.length ? 'Tienes validaciones por revisar.' : 'No hay pendientes ahora mismo.'}
-              />
-            </div>
-            {levelSummary ? (
-              <div className="dashboard-progress-block">
                 <div className="inline-actions">
                   <StatusBadge tone="approved">Nivel {data.character.level}</StatusBadge>
                   <StatusBadge tone={data.pendingItems.length ? 'pending' : 'completed'}>
                     {data.pendingItems.length ? `${data.pendingItems.length} pendientes` : 'cola al dia'}
                   </StatusBadge>
                 </div>
+              </div>
+            </div>
+
+            <div className="dashboard-hero-side">
+              <MetricCard variant="card" label="Nivel" value={data.character.level} description={`${data.character.totalXp} XP acumulados`} />
+              <MetricCard
+                variant="card"
+                label="Validaciones pendientes"
+                value={data.pendingItems.length}
+                description={data.pendingItems.length ? 'Hay actividades esperando tu juicio.' : 'Sin pendientes ahora mismo.'}
+              />
+            </div>
+
+            {levelSummary ? (
+              <div className="dashboard-progress-block">
                 <div className="dashboard-progress-copy">
-                  <strong>{levelSummary.xpIntoLevel} / {levelSummary.xpForLevel} XP en este nivel</strong>
-                  <span className="muted">
-                    {levelSummary.xpToNextLevel} XP para llegar al nivel {data.character.level + 1}
-                  </span>
+                  <strong>{levelSummary.xpIntoLevel} / {levelSummary.xpForLevel} XP — Nivel {data.character.level}</strong>
+                  <span className="muted">Faltan {levelSummary.xpToNextLevel} XP para el nivel {data.character.level + 1}</span>
                 </div>
-                <div className="dashboard-progress-track" aria-hidden="true">
+                <div className="dashboard-progress-track" aria-label={`Progreso XP: ${Math.round(levelSummary.progressPercent)}%`}>
                   <div className="dashboard-progress-fill" style={{ width: `${levelSummary.progressPercent}%` }} />
                 </div>
               </div>
             ) : null}
           </section>
 
+          {/* ACCIONES RAPIDAS */}
           <section className="dashboard-quick-links">
             {quickLinks.map((link) => (
               <Link
@@ -148,49 +157,60 @@ export function DashboardPage() {
             ))}
           </section>
 
-          <section className="grid stats">
-            <MetricCard variant="card" label="XP total" value={data.character.totalXp} description={`Siguiente hito: ${levelSummary?.nextLevelXp ?? 100} XP`} />
-            <MetricCard variant="card" label="Fisico" value={data.character.physicalStat} description="Potencia y fuerza aplicada" />
-            <MetricCard variant="card" label="Resistencia" value={data.character.enduranceStat} description="Capacidad de mantener el esfuerzo" />
-            <MetricCard variant="card" label="Inteligencia" value={data.character.intelligenceStat} description="Aprendizaje y estudio" />
-            <MetricCard variant="card" label="Disciplina" value={data.character.disciplineStat} description="Constancia y habitos" />
-            <MetricCard
-              variant="card"
-              label="Cosmeticos desbloqueados"
-              value={data.character.cosmetics.length}
-              description={data.character.cosmetics.length ? data.character.cosmetics.map((cosmetic) => cosmetic.cosmeticKey).join(', ') : 'Todavia no hay desbloqueos.'}
-            />
+          {/* STATS RPG */}
+          <section>
+            <div style={{ marginBottom: '12px' }}>
+              <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Atributos del Titan</h2>
+            </div>
+            <div className="grid stats">
+              <StatBar label="Fisico" value={data.character.physicalStat} variant="physical" />
+              <StatBar label="Resistencia" value={data.character.enduranceStat} variant="endurance" />
+              <StatBar label="Inteligencia" value={data.character.intelligenceStat} variant="intelligence" />
+              <StatBar label="Disciplina" value={data.character.disciplineStat} variant="discipline" />
+              <MetricCard variant="card" label="XP total" value={data.character.totalXp} description={`Siguiente hito: ${levelSummary?.nextLevelXp ?? 100} XP`} />
+              <MetricCard
+                variant="card"
+                label="Cosmeticos"
+                value={data.character.cosmetics.length}
+                description={data.character.cosmetics.length ? data.character.cosmetics.map((c) => c.cosmeticKey).join(', ') : 'Aun sin desbloqueos.'}
+              />
+            </div>
           </section>
 
+          {/* RETOS + ACTIVIDAD RECIENTE */}
           <div className="grid two-columns">
             <section className="panel dashboard-section">
               <div className="dashboard-section-header">
                 <div>
                   <h2>Retos activos</h2>
-                  <p className="muted">Progreso semanal visible desde la home principal.</p>
+                  <p className="muted">Objetivos semanales en curso.</p>
                 </div>
               </div>
               {data.challenges.length ? (
                 <div className="dashboard-list">
                   {data.challenges.map((challenge) => {
                     const current = data.progress.find((item) => item.challengeId === challenge.id);
+                    const pct = Math.min(100, Math.round(((current?.progressValue ?? 0) / challenge.targetValue) * 100));
                     return (
-                      <article className="dashboard-list-item" key={challenge.id}>
-                        <div>
-                          <strong>{challenge.title}</strong>
-                          <p className="muted">{challenge.description}</p>
-                        </div>
-                        <div className="dashboard-item-meta">
+                      <article className="dashboard-list-item" key={challenge.id} style={{ flexDirection: 'column', gap: '10px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+                          <div>
+                            <strong>{challenge.title}</strong>
+                            <p className="muted" style={{ margin: '4px 0 0' }}>{challenge.description}</p>
+                          </div>
                           <StatusBadge tone={current?.status ?? 'pending'}>
                             {current?.progressValue ?? 0} / {challenge.targetValue}
                           </StatusBadge>
+                        </div>
+                        <div className="stat-bar-track">
+                          <div className="stat-bar-fill discipline" style={{ width: `${pct}%` }} />
                         </div>
                       </article>
                     );
                   })}
                 </div>
               ) : (
-                <EmptyState title="No hay retos activos." description="El seed de demo deberia mostrar retos semanales en esta zona." />
+                <EmptyState title="No hay retos activos." description="El seed de demo incluye retos semanales en esta zona." />
               )}
             </section>
 
@@ -198,7 +218,7 @@ export function DashboardPage() {
               <div className="dashboard-section-header">
                 <div>
                   <h2>Actividad reciente</h2>
-                  <p className="muted">Tus ultimas actividades registradas y su estado actual.</p>
+                  <p className="muted">Tus ultimas hazanas registradas.</p>
                 </div>
               </div>
               {data.recentActivities.length ? (
@@ -207,21 +227,19 @@ export function DashboardPage() {
                     <article className="dashboard-list-item" key={activity.id}>
                       <div>
                         <strong>{activity.title}</strong>
-                        <p className="muted">
-                          {activity.activityDate} | {activity.category}/{activity.type}
-                        </p>
+                        <p className="muted">{activity.activityDate} &nbsp;·&nbsp; {activity.category}/{activity.type}</p>
                       </div>
                       <div className="dashboard-item-meta">
                         <StatusBadge tone={activity.status}>{activity.status}</StatusBadge>
                         <StatusBadge tone={activity.isFreeActivity ? 'adjusted' : 'approved'}>
-                          {activity.isFreeActivity ? 'libre' : 'estructurada'}
+                          {activity.isFreeActivity ? 'libre' : 'estr.'}
                         </StatusBadge>
                       </div>
                     </article>
                   ))}
                 </div>
               ) : (
-                <EmptyState title="Aun no hay actividad reciente." description="Registra una actividad para empezar a poblar tu panel principal." />
+                <EmptyState title="Sin actividad reciente." description="Registra una hazana para poblar este panel." />
               )}
             </section>
           </div>
