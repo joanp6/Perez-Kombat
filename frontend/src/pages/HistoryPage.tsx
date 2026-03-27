@@ -5,6 +5,7 @@ import { LoadingState } from '../components/LoadingState';
 import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
+import { getActivityStatusLabel } from '../features/shared/uiCopy';
 import { api } from '../services/api';
 import type { HistoryItem } from '../types/api';
 
@@ -63,7 +64,7 @@ export function HistoryPage() {
           <MetricCard variant="card" label="XP de stats" value={summary.totalStatXp} description="Suma visible de F, E, I y D" />
           <MetricCard
             variant="card"
-            label="Approved / Adjusted"
+            label="Aprobadas / Ajustadas"
             value={`${summary.approved} / ${summary.adjusted}`}
             description={`${summary.rejected} rechazadas`}
           />
@@ -89,7 +90,7 @@ export function HistoryPage() {
                 </p>
               </div>
               <div className="record-card-badges">
-                {summary.latest ? <StatusBadge tone={summary.latest.status}>{summary.latest.status}</StatusBadge> : null}
+                {summary.latest ? <StatusBadge tone={summary.latest.status}>{getActivityStatusLabel(summary.latest.status)}</StatusBadge> : null}
               </div>
               <div className="detail-list">
                 <MetricCard
@@ -123,7 +124,7 @@ export function HistoryPage() {
                       <p className="muted">{item.activityDate}</p>
                     </div>
                     <div className="history-recent-meta">
-                      <StatusBadge tone={item.status}>{item.status}</StatusBadge>
+                      <StatusBadge tone={item.status}>{getActivityStatusLabel(item.status)}</StatusBadge>
                       <span className="muted">{item.finalGeneralXp} XP</span>
                     </div>
                   </article>
@@ -163,7 +164,7 @@ export function HistoryPage() {
                     </td>
                     <td>{item.activityDate}</td>
                     <td>
-                      <StatusBadge tone={item.status}>{item.status}</StatusBadge>
+                      <StatusBadge tone={item.status}>{getActivityStatusLabel(item.status)}</StatusBadge>
                     </td>
                     <td>
                       <MetricCard variant="stack" value={`${item.finalGeneralXp} XP`} description="resultado final" />

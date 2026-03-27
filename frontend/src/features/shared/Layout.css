@@ -1243,6 +1243,12 @@ textarea {
   gap: 8px;
 }
 
+.shell-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .shell-nav-icon {
   opacity: 0.85;
   font-size: 0.82rem;
@@ -1383,6 +1389,13 @@ textarea {
   gap: 8px;
 }
 
+.auth-login-summary {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
 .auth-login-label {
   font-size: 0.85rem;
 }
@@ -1392,6 +1405,13 @@ textarea {
   color: #ff9090;
   font-size: 0.92rem;
   text-align: center;
+}
+
+.auth-login-submit {
+  width: 100%;
+  max-width: 340px;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
 }
 
 /* ============================================================
@@ -1420,10 +1440,27 @@ pre.inline-code {
   .sidebar {
     position: static;
     min-height: auto;
+    padding: 16px;
   }
 
   .content {
     padding: 24px 16px 32px;
+  }
+
+  .shell-user-card {
+    align-items: center;
+  }
+
+  .shell-nav-list {
+    flex-direction: row;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .shell-nav-list .nav-link {
+    min-width: 220px;
+    flex: 0 0 auto;
   }
 
   .dashboard-list-item {
@@ -1478,5 +1515,43 @@ pre.inline-code {
   .challenge-card-meta {
     flex-direction: column;
     gap: 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .sidebar-top,
+  .sidebar-footer {
+    gap: 10px;
+  }
+
+  .shell-user-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .shell-nav-list .nav-link {
+    min-width: 160px;
+    padding: 10px 12px;
+  }
+
+  .shell-nav-list .nav-link span {
+    display: none;
+  }
+
+  .auth-login-card {
+    gap: 20px;
+  }
+
+  .auth-preset-grid {
+    gap: 12px;
+  }
+
+  .auth-preset-card {
+    width: min(100%, 220px);
+  }
+
+  .auth-login-form,
+  .auth-login-submit {
+    max-width: 100%;
   }
 }

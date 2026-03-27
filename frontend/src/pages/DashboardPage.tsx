@@ -8,6 +8,7 @@ import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { getCharacterFullBody } from '../features/shared/characterArt';
+import { getActivityStatusLabel, getRoleLabel } from '../features/shared/uiCopy';
 import { api } from '../services/api';
 import type { Activity, Challenge, ChallengeProgress, Character } from '../types/api';
 import { getStoredUser } from '../utils/auth';
@@ -58,6 +59,12 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const user = getStoredUser();
   const characterFullBody = getCharacterFullBody(user?.roleKey);
+  const roleSummary =
+    user?.roleKey === 'small'
+      ? 'Como Josep, tu mejor ritmo es registrar, revisar retos y mantener viva la cola de Joan.'
+      : user?.roleKey === 'middle'
+        ? 'Como Joan, tu mejor ritmo es registrar, revisar retos y mantener viva la cola de Josep.'
+        : 'La arena resume el estado actual del personaje y su progreso reciente.';
 
   useEffect(() => {
     Promise.all([
@@ -119,6 +126,7 @@ export function DashboardPage() {
         description="Tu estado actual en la batalla. Registra hazanas, valida a tus rivales y sube en el ranking."
       />
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
+      {!loading && !error ? <FeedbackBanner tone="info">{roleSummary}</FeedbackBanner> : null}
       {loading ? <LoadingState label="Cargando arena..." /> : null}
 
       {!loading && !error && data ? (
@@ -135,7 +143,7 @@ export function DashboardPage() {
                 <span className="eyebrow">Titan activo</span>
                 <h2>{data.character.name}</h2>
                 <p className="muted" style={{ marginBottom: '12px' }}>
-                  {user?.displayName ?? 'Jugador'} | Rol: {user?.roleKey ?? '?'} | Etapa {data.character.avatarStage}
+                  {user?.displayName ?? 'Jugador'} | {getRoleLabel(user?.roleKey)} | Etapa {data.character.avatarStage}
                 </p>
                 <div className="inline-actions">
                   <StatusBadge tone="approved">Nivel {data.character.level}</StatusBadge>
@@ -285,7 +293,7 @@ export function DashboardPage() {
                         <p className="muted">{activity.activityDate} | {activity.category}/{activity.type}</p>
                       </div>
                       <div className="dashboard-item-meta">
-                        <StatusBadge tone={activity.status}>{activity.status}</StatusBadge>
+                        <StatusBadge tone={activity.status}>{getActivityStatusLabel(activity.status)}</StatusBadge>
                         <StatusBadge tone={activity.isFreeActivity ? 'adjusted' : 'approved'}>
                           {activity.isFreeActivity ? 'libre' : 'estr.'}
                         </StatusBadge>

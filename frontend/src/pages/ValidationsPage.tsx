@@ -5,6 +5,7 @@ import { LoadingState } from '../components/LoadingState';
 import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
+import { getActivityStatusLabel, getIntensityLabel } from '../features/shared/uiCopy';
 import { api } from '../services/api';
 import type { Activity, AdjustActivityPayload, RoleKey } from '../types/api';
 import { getStoredUser } from '../utils/auth';
@@ -168,7 +169,7 @@ export function ValidationsPage() {
     <>
       <SectionHeader
         title="Validaciones"
-        description="Cola de cierre del MVP: approve para estructuradas, adjust para libres y reject para cortar el progreso."
+        description="Cola de cierre del MVP: aprobar estructuradas, ajustar libres y rechazar cuando no haya evidencia suficiente."
       />
       {feedback ? <FeedbackBanner tone="success">{feedback}</FeedbackBanner> : null}
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
@@ -206,7 +207,7 @@ export function ValidationsPage() {
                 <div className="record-card-badges">
                   <StatusBadge tone="pending">{group.items.length} pendientes</StatusBadge>
                   <StatusBadge tone={group.freeItems ? 'adjusted' : 'completed'}>
-                    {group.freeItems ? `${group.freeItems} con adjust` : 'todo con approve'}
+                    {group.freeItems ? `${group.freeItems} con ajuste` : 'todo con aprobacion'}
                   </StatusBadge>
                 </div>
               </div>
@@ -228,7 +229,7 @@ export function ValidationsPage() {
                           </p>
                         </div>
                         <div className="record-card-badges">
-                          <StatusBadge tone="pending">pending</StatusBadge>
+                          <StatusBadge tone="pending">pendiente</StatusBadge>
                           <StatusBadge tone={activity.isFreeActivity ? 'adjusted' : 'approved'}>
                             {activity.isFreeActivity ? 'libre' : 'estructurada'}
                           </StatusBadge>
@@ -237,8 +238,8 @@ export function ValidationsPage() {
 
                       <div className="record-card-meta">
                         <span>{activity.category}/{activity.type}</span>
-                        <span>Intensidad {activity.intensity}</span>
-                        <span>{activity.isFreeActivity ? 'Ruta: adjust' : 'Ruta: approve'}</span>
+                        <span>Intensidad {getIntensityLabel(activity.intensity)}</span>
+                        <span>{activity.isFreeActivity ? 'Ruta: ajuste manual' : 'Ruta: aprobacion directa'}</span>
                       </div>
 
                       <div className="validation-guidance">
@@ -256,7 +257,7 @@ export function ValidationsPage() {
                         <MetricCard
                           variant="card"
                           label="Ruta de cierre"
-                          value={activity.isFreeActivity ? 'Adjust manual' : 'Approve directo'}
+                          value={activity.isFreeActivity ? 'Ajuste manual' : 'Aprobacion directa'}
                           description={
                             activity.isFreeActivity
                               ? 'La libre exige repartir XP final y comentario.'

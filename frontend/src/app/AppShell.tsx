@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
+import { getRoleBadgeLabel, getRoleLabel } from '../features/shared/uiCopy';
 import { clearSession, getStoredUser } from '../utils/auth';
 
 const navItems = [
@@ -10,12 +11,6 @@ const navItems = [
   { to: '/history', label: 'Historial', description: 'Registro de batallas cerradas', icon: 'HS' },
   { to: '/ranking', label: 'Ranking', description: 'Tabla de gloria de los Titanes', icon: 'RK' },
 ];
-
-const roleLabel: Record<string, string> = {
-  small: 'Titan Jr.',
-  middle: 'Titan',
-  big: 'Titan Mayor',
-};
 
 export function AppShell() {
   const navigate = useNavigate();
@@ -42,14 +37,14 @@ export function AppShell() {
             <div className="shell-user-copy">
               <span className="eyebrow">Luchador activo</span>
               <strong className="shell-user-name">{user?.displayName ?? 'Invitado'}</strong>
-              <span className="shell-user-role">{roleLabel[user?.roleKey ?? ''] ?? user?.roleKey ?? 'guest'}</span>
+              <span className="shell-user-role">{getRoleLabel(user?.roleKey)}</span>
             </div>
-            <StatusBadge tone={roleTone}>{user?.roleKey ?? 'guest'}</StatusBadge>
+            <StatusBadge tone={roleTone}>{getRoleBadgeLabel(user?.roleKey)}</StatusBadge>
           </div>
         </div>
         <div className="sidebar-nav">
           <span className="eyebrow">Menu</span>
-          <nav>
+          <nav className="shell-nav-list">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}

@@ -8,6 +8,7 @@ import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { getCharacterFullBody, getCharacterPortrait } from '../features/shared/characterArt';
+import { getRoleLabel } from '../features/shared/uiCopy';
 import { api } from '../services/api';
 import type { Challenge, ChallengeProgress, Character, RoleKey } from '../types/api';
 import { getStoredUser } from '../utils/auth';
@@ -178,7 +179,7 @@ export function CharacterPage() {
                   <span className="eyebrow">{roleSummary.title}</span>
                   <h2>{data.character.name}</h2>
                   <p className="muted">
-                    {user?.displayName ?? 'Jugador'} | rol {user?.roleKey ?? 'sin sesion'} | etapa {data.character.avatarStage}
+                    {user?.displayName ?? 'Jugador'} | {getRoleLabel(user?.roleKey)} | etapa {data.character.avatarStage}
                   </p>
                   <div className="inline-actions">
                     <StatusBadge tone="approved">Nivel {data.character.level}</StatusBadge>
@@ -207,7 +208,7 @@ export function CharacterPage() {
 
               <div className="character-hero-notes">
                 <div className="panel character-note-card">
-                  <span className="eyebrow">Loop principal</span>
+                  <span className="eyebrow">Circuito principal</span>
                   <strong>{roleSummary.loop}</strong>
                   <p className="muted">{roleSummary.duel}</p>
                 </div>

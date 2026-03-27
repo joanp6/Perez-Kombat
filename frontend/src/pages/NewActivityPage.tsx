@@ -3,6 +3,7 @@ import { FeedbackBanner } from '../components/FeedbackBanner';
 import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
+import { getIntensityLabel } from '../features/shared/uiCopy';
 import { api } from '../services/api';
 import type { Intensity, RoleKey } from '../types/api';
 import { getStoredUser } from '../utils/auth';
@@ -113,15 +114,15 @@ export function NewActivityPage() {
           variant="card"
           label="Tipo actual"
           value={isFreeSelection ? 'Actividad libre' : 'Actividad estructurada'}
-          description={isFreeSelection ? 'Se resolvera con adjust manual' : 'Se resolvera con approve y propuesta automatica'}
+          description={isFreeSelection ? 'Se resolvera con ajuste manual' : 'Se resolvera con aprobacion y propuesta automatica'}
         />
         <MetricCard
           variant="card"
           label="Validador probable"
           value={user?.roleKey === 'small' ? 'Joan' : user?.roleKey === 'middle' ? 'Josep' : 'Cola general'}
-          description={isFreeSelection ? 'La actividad libre pedira adjust manual' : 'La estructurada entrara con propuesta'}
+          description={isFreeSelection ? 'La actividad libre pedira ajuste manual' : 'La estructurada entrara con propuesta'}
         />
-        <MetricCard variant="card" label="Titulo generado" value={generatedTitle} description={`${amountValue} ${amountUnit} | intensidad ${intensity}`} />
+        <MetricCard variant="card" label="Titulo generado" value={generatedTitle} description={`${amountValue} ${amountUnit} | intensidad ${getIntensityLabel(intensity)}`} />
         <MetricCard variant="card" label="Fecha seleccionada" value={activityDate} description={`Preset activo ${category}/${type}`} />
       </section>
 
@@ -138,7 +139,7 @@ export function NewActivityPage() {
                 {isFreeSelection ? 'libre' : 'estructurada'}
               </StatusBadge>
               <StatusBadge tone={isFreeSelection ? 'pending' : 'completed'}>
-                {isFreeSelection ? 'requiere adjust' : 'propone XP automatico'}
+                {isFreeSelection ? 'requiere ajuste' : 'propone XP automatico'}
               </StatusBadge>
             </div>
           </div>
@@ -173,9 +174,9 @@ export function NewActivityPage() {
               <label>
                 Intensidad
                 <select value={intensity} onChange={(event) => setIntensity(event.target.value as Intensity)}>
-                  <option value="low">low</option>
-                  <option value="medium">medium</option>
-                  <option value="high">high</option>
+                  <option value="low">Baja</option>
+                  <option value="medium">Media</option>
+                  <option value="high">Alta</option>
                 </select>
                 <span className="field-hint">La intensidad forma parte del payload canonico aunque el MVP no cambie reglas por ella.</span>
               </label>
@@ -256,7 +257,7 @@ export function NewActivityPage() {
               variant="card"
               label="Payload base"
               value={`${amountValue} ${amountUnit}`}
-              description={`Intensidad ${intensity} | Fecha ${activityDate}`}
+              description={`Intensidad ${getIntensityLabel(intensity)} | Fecha ${activityDate}`}
             />
           </div>
           <div className="panel form-note">

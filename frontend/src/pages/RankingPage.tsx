@@ -124,14 +124,14 @@ export function RankingPage() {
             </div>
             <table className="table">
               <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Jugador</th>
-                  <th>Personaje</th>
-                  <th>Level</th>
-                  <th>Total XP</th>
-                  <th>Suma stats</th>
-                </tr>
+              <tr>
+                <th>#</th>
+                <th>Jugador</th>
+                <th>Personaje</th>
+                <th>Nivel</th>
+                <th>Total XP</th>
+                <th>Suma stats</th>
+              </tr>
               </thead>
               <tbody>
                 {items.map((item, index) => (
