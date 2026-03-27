@@ -596,6 +596,26 @@ textarea {
   flex-wrap: wrap;
 }
 
+.validation-adjust-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(12, 7, 2, 0.42);
+  border: 1px solid rgba(200, 134, 10, 0.12);
+}
+
+.validation-adjust-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+.validation-adjust-comment {
+  min-height: 100px;
+}
+
 .table-shell {
   display: flex;
   flex-direction: column;
@@ -764,6 +784,132 @@ textarea {
   justify-content: flex-end;
 }
 
+.character-hero {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(220px, 320px);
+  align-items: stretch;
+}
+
+.character-hero-main,
+.character-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.character-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.character-identity-copy h2 {
+  margin: 6px 0 0;
+  color: #f0a820;
+}
+
+.character-identity-copy p {
+  margin: 8px 0 0;
+}
+
+.character-portrait,
+.character-portrait-placeholder {
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  border: 1px solid rgba(200, 134, 10, 0.18);
+  background: rgba(12, 7, 2, 0.55);
+}
+
+.character-portrait {
+  object-fit: cover;
+}
+
+.character-portrait-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 2rem;
+  color: #c8a060;
+}
+
+.character-fullbody-card {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(200, 100, 10, 0.22), transparent 60%),
+    rgba(12, 7, 2, 0.55);
+  border: 1px solid rgba(200, 134, 10, 0.14);
+}
+
+.character-fullbody-image {
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+}
+
+.character-quick-links {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.character-stat-card {
+  gap: 10px;
+}
+
+.character-stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.character-stat-header strong {
+  font-family: 'Cinzel', Georgia, serif;
+  color: #f0a820;
+  font-size: 1.4rem;
+}
+
+.character-stat-copy {
+  line-height: 1.4;
+}
+
+.character-challenge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.character-challenge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(12, 7, 2, 0.42);
+  border: 1px solid rgba(200, 134, 10, 0.12);
+}
+
+.character-challenge-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.character-challenge-header p {
+  margin: 4px 0 0;
+}
+
+.character-challenge-reward {
+  font-size: 0.92rem;
+}
+
 /* Stat progress bars (RPG) */
 .stat-bar-track {
   height: 8px;
@@ -877,6 +1023,28 @@ textarea {
 
 .sidebar-logout {
   width: 100%;
+}
+
+.shell-brand-copy,
+.shell-user-role {
+  font-size: 0.85rem;
+}
+
+.shell-user-name,
+.sidebar-note-title {
+  color: #f0a820;
+}
+
+.shell-nav-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shell-nav-icon {
+  opacity: 0.85;
+  font-size: 0.82rem;
+  min-width: 1.6rem;
 }
 
 /* ============================================================
@@ -1075,6 +1243,15 @@ pre.inline-code {
 
   .record-card-badges {
     justify-content: flex-start;
+  }
+
+  .character-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .character-identity,
+  .character-challenge-header {
+    flex-direction: column;
   }
 
   .form-panel-header {

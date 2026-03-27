@@ -21,7 +21,8 @@ type DashboardData = {
 
 const quickLinks = [
   { to: '/activities/new', label: 'Registrar hazana', tone: 'primary' as const },
-  { to: '/validations', label: 'Validaciones', tone: 'secondary' as const },
+  { to: '/character', label: 'Personaje', tone: 'secondary' as const },
+  { to: '/validations', label: 'Validaciones', tone: 'ghost' as const },
   { to: '/history', label: 'Historial', tone: 'ghost' as const },
   { to: '/ranking', label: 'Ranking', tone: 'ghost' as const },
 ];
@@ -36,6 +37,7 @@ type StatBarProps = {
 
 function StatBar({ label, value, variant }: StatBarProps) {
   const pct = Math.min(100, Math.round((value / STAT_MAX) * 100));
+
   return (
     <div className="metric-card-card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -67,12 +69,15 @@ export function DashboardPage() {
       .then(([character, challenges, progress, pendingItems, recentActivities]) => {
         setData({ character, challenges, progress, pendingItems, recentActivities: recentActivities.slice(0, 4) });
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'No se pudo cargar el arena.'))
+      .catch((err) => setError(err instanceof Error ? err.message : 'No se pudo cargar la arena.'))
       .finally(() => setLoading(false));
   }, []);
 
   const levelSummary = useMemo(() => {
-    if (!data?.character) return null;
+    if (!data?.character) {
+      return null;
+    }
+
     const { level, totalXp } = data.character;
     const currentLevelStartXp = Math.max(0, (level - 1) * 100);
     const nextLevelXp = level * 100;
@@ -80,6 +85,7 @@ export function DashboardPage() {
     const xpForLevel = Math.max(1, nextLevelXp - currentLevelStartXp);
     const progressPercent = Math.max(0, Math.min(100, (xpIntoLevel / xpForLevel) * 100));
     const xpToNextLevel = Math.max(0, nextLevelXp - totalXp);
+
     return { nextLevelXp, xpIntoLevel, xpForLevel, xpToNextLevel, progressPercent };
   }, [data]);
 
@@ -94,23 +100,19 @@ export function DashboardPage() {
 
       {!loading && !error && data ? (
         <>
-          {/* HERO — personaje + nivel + barra XP */}
           <section className="panel dashboard-hero">
             <div className={`dashboard-hero-intro${characterFullBody ? ' has-character-art' : ''}`}>
               {characterFullBody ? (
                 <div className="dashboard-hero-art">
-                  <img
-                    className="dashboard-character-image"
-                    src={characterFullBody}
-                    alt={`${data.character.name}`}
-                  />
+                  <img className="dashboard-character-image" src={characterFullBody} alt={data.character.name} />
                 </div>
               ) : null}
+
               <div className="dashboard-hero-main">
                 <span className="eyebrow">Titan activo</span>
                 <h2>{data.character.name}</h2>
                 <p className="muted" style={{ marginBottom: '12px' }}>
-                  {user?.displayName ?? 'Jugador'} &nbsp;·&nbsp; Rol: {user?.roleKey ?? '?'} &nbsp;·&nbsp; Etapa {data.character.avatarStage}
+                  {user?.displayName ?? 'Jugador'} | Rol: {user?.roleKey ?? '?'} | Etapa {data.character.avatarStage}
                 </p>
                 <div className="inline-actions">
                   <StatusBadge tone="approved">Nivel {data.character.level}</StatusBadge>
@@ -122,34 +124,45 @@ export function DashboardPage() {
             </div>
 
             <div className="dashboard-hero-side">
-              <MetricCard variant="card" label="Nivel" value={data.character.level} description={`${data.character.totalXp} XP acumulados`} />
+              <MetricCard
+                variant="card"
+                label="Nivel"
+                value={data.character.level}
+                description={`${data.character.totalXp} XP acumulados`}
+              />
               <MetricCard
                 variant="card"
                 label="Validaciones pendientes"
                 value={data.pendingItems.length}
-                description={data.pendingItems.length ? 'Hay actividades esperando tu juicio.' : 'Sin pendientes ahora mismo.'}
+                description={
+                  data.pendingItems.length ? 'Hay actividades esperando tu juicio.' : 'Sin pendientes ahora mismo.'
+                }
               />
             </div>
 
             {levelSummary ? (
               <div className="dashboard-progress-block">
                 <div className="dashboard-progress-copy">
-                  <strong>{levelSummary.xpIntoLevel} / {levelSummary.xpForLevel} XP — Nivel {data.character.level}</strong>
+                  <strong>{levelSummary.xpIntoLevel} / {levelSummary.xpForLevel} XP | Nivel {data.character.level}</strong>
                   <span className="muted">Faltan {levelSummary.xpToNextLevel} XP para el nivel {data.character.level + 1}</span>
                 </div>
-                <div className="dashboard-progress-track" aria-label={`Progreso XP: ${Math.round(levelSummary.progressPercent)}%`}>
+                <div
+                  className="dashboard-progress-track"
+                  aria-label={`Progreso XP: ${Math.round(levelSummary.progressPercent)}%`}
+                >
                   <div className="dashboard-progress-fill" style={{ width: `${levelSummary.progressPercent}%` }} />
                 </div>
               </div>
             ) : null}
           </section>
 
-          {/* ACCIONES RAPIDAS */}
           <section className="dashboard-quick-links">
             {quickLinks.map((link) => (
               <Link
                 key={link.to}
-                className={`dashboard-quick-link ${link.tone === 'primary' ? 'primary-button' : link.tone === 'secondary' ? 'secondary-button' : 'ghost-button'}`}
+                className={`dashboard-quick-link ${
+                  link.tone === 'primary' ? 'primary-button' : link.tone === 'secondary' ? 'secondary-button' : 'ghost-button'
+                }`}
                 to={link.to}
               >
                 {link.label}
@@ -157,7 +170,6 @@ export function DashboardPage() {
             ))}
           </section>
 
-          {/* STATS RPG */}
           <section>
             <div style={{ marginBottom: '12px' }}>
               <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Atributos del Titan</h2>
@@ -167,17 +179,25 @@ export function DashboardPage() {
               <StatBar label="Resistencia" value={data.character.enduranceStat} variant="endurance" />
               <StatBar label="Inteligencia" value={data.character.intelligenceStat} variant="intelligence" />
               <StatBar label="Disciplina" value={data.character.disciplineStat} variant="discipline" />
-              <MetricCard variant="card" label="XP total" value={data.character.totalXp} description={`Siguiente hito: ${levelSummary?.nextLevelXp ?? 100} XP`} />
+              <MetricCard
+                variant="card"
+                label="XP total"
+                value={data.character.totalXp}
+                description={`Siguiente hito: ${levelSummary?.nextLevelXp ?? 100} XP`}
+              />
               <MetricCard
                 variant="card"
                 label="Cosmeticos"
                 value={data.character.cosmetics.length}
-                description={data.character.cosmetics.length ? data.character.cosmetics.map((c) => c.cosmeticKey).join(', ') : 'Aun sin desbloqueos.'}
+                description={
+                  data.character.cosmetics.length
+                    ? data.character.cosmetics.map((cosmetic) => cosmetic.cosmeticKey).join(', ')
+                    : 'Aun sin desbloqueos.'
+                }
               />
             </div>
           </section>
 
-          {/* RETOS + ACTIVIDAD RECIENTE */}
           <div className="grid two-columns">
             <section className="panel dashboard-section">
               <div className="dashboard-section-header">
@@ -191,6 +211,7 @@ export function DashboardPage() {
                   {data.challenges.map((challenge) => {
                     const current = data.progress.find((item) => item.challengeId === challenge.id);
                     const pct = Math.min(100, Math.round(((current?.progressValue ?? 0) / challenge.targetValue) * 100));
+
                     return (
                       <article className="dashboard-list-item" key={challenge.id} style={{ flexDirection: 'column', gap: '10px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
@@ -227,7 +248,7 @@ export function DashboardPage() {
                     <article className="dashboard-list-item" key={activity.id}>
                       <div>
                         <strong>{activity.title}</strong>
-                        <p className="muted">{activity.activityDate} &nbsp;·&nbsp; {activity.category}/{activity.type}</p>
+                        <p className="muted">{activity.activityDate} | {activity.category}/{activity.type}</p>
                       </div>
                       <div className="dashboard-item-meta">
                         <StatusBadge tone={activity.status}>{activity.status}</StatusBadge>

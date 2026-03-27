@@ -6,9 +6,9 @@ import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { api } from '../services/api';
-import type { Activity } from '../types/api';
+import type { Activity, AdjustActivityPayload } from '../types/api';
 
-function initialAdjust(activity: Activity) {
+function initialAdjust(activity: Activity): AdjustActivityPayload {
   return {
     finalGeneralXp: activity.proposedGeneralXp || 10,
     finalPhysicalXp: activity.proposedPhysicalXp,
@@ -19,8 +19,7 @@ function initialAdjust(activity: Activity) {
   };
 }
 
-function formatAdjustment(activity: Activity) {
-  const adjustment = initialAdjust(activity);
+function formatAdjustment(adjustment: AdjustActivityPayload) {
   return `XP ${adjustment.finalGeneralXp} | F ${adjustment.finalPhysicalXp} | E ${adjustment.finalEnduranceXp} | I ${adjustment.finalIntelligenceXp} | D ${adjustment.finalDisciplineXp}`;
 }
 
@@ -43,9 +42,11 @@ function getApiErrorMessage(err: unknown, fallback: string) {
 
 export function ValidationsPage() {
   const [items, setItems] = useState<Activity[]>([]);
+  const [adjustments, setAdjustments] = useState<Record<number, AdjustActivityPayload>>({});
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [busyActivityId, setBusyActivityId] = useState<number | null>(null);
   const summary = useMemo(() => {
     const freeItems = items.filter((activity) => activity.isFreeActivity).length;
     return {
@@ -62,6 +63,13 @@ export function ValidationsPage() {
     try {
       const data = await api.pendingValidation();
       setItems(data);
+      setAdjustments((current) =>
+        Object.fromEntries(
+          data
+            .filter((activity) => activity.isFreeActivity)
+            .map((activity) => [activity.id, current[activity.id] ?? initialAdjust(activity)])
+        )
+      );
     } catch (err) {
       setItems([]);
       setError(getApiErrorMessage(err, 'No se pudo cargar la cola de validaciones.'));
@@ -74,9 +82,24 @@ export function ValidationsPage() {
     void load();
   }, []);
 
-  async function runValidationAction(action: () => Promise<unknown>, successMessage: string, errorMessage: string) {
+  function getAdjustment(activity: Activity) {
+    return adjustments[activity.id] ?? initialAdjust(activity);
+  }
+
+  function updateAdjustment(activity: Activity, patch: Partial<AdjustActivityPayload>) {
+    setAdjustments((current) => ({
+      ...current,
+      [activity.id]: {
+        ...(current[activity.id] ?? initialAdjust(activity)),
+        ...patch
+      }
+    }));
+  }
+
+  async function runValidationAction(activityId: number, action: () => Promise<unknown>, successMessage: string, errorMessage: string) {
     setError(null);
     setFeedback(null);
+    setBusyActivityId(activityId);
 
     try {
       await action();
@@ -84,6 +107,8 @@ export function ValidationsPage() {
       await load();
     } catch (err) {
       setError(getApiErrorMessage(err, errorMessage));
+    } finally {
+      setBusyActivityId(null);
     }
   }
 
@@ -111,7 +136,8 @@ export function ValidationsPage() {
           />
         ) : null}
         {items.map((activity) => {
-          const adjustment = initialAdjust(activity);
+          const adjustment = getAdjustment(activity);
+          const isBusy = busyActivityId === activity.id;
 
           return (
             <article className="panel record-card" key={activity.id}>
@@ -143,7 +169,7 @@ export function ValidationsPage() {
                   variant="card"
                   label="Resolucion sugerida"
                   value={activity.isFreeActivity ? 'Aprobar con ajuste' : 'Aprobar propuesta'}
-                  description={formatAdjustment(activity)}
+                  description={formatAdjustment(adjustment)}
                 />
                 <MetricCard
                   variant="card"
@@ -154,12 +180,102 @@ export function ValidationsPage() {
                   }
                 />
               </div>
+              {activity.isFreeActivity ? (
+                <section className="validation-adjust-panel">
+                  <div className="form-section-heading">
+                    <span className="eyebrow">Ajuste manual</span>
+                    <strong>XP final editable para esta actividad libre</strong>
+                  </div>
+                  <div className="validation-adjust-grid">
+                    <label>
+                      XP general
+                      <input
+                        type="number"
+                        min="0"
+                        value={adjustment.finalGeneralXp}
+                        onChange={(event) =>
+                          updateAdjustment(activity, {
+                            finalGeneralXp: Number(event.target.value)
+                          })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Fisico
+                      <input
+                        type="number"
+                        min="0"
+                        value={adjustment.finalPhysicalXp}
+                        onChange={(event) =>
+                          updateAdjustment(activity, {
+                            finalPhysicalXp: Number(event.target.value)
+                          })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Resistencia
+                      <input
+                        type="number"
+                        min="0"
+                        value={adjustment.finalEnduranceXp}
+                        onChange={(event) =>
+                          updateAdjustment(activity, {
+                            finalEnduranceXp: Number(event.target.value)
+                          })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Inteligencia
+                      <input
+                        type="number"
+                        min="0"
+                        value={adjustment.finalIntelligenceXp}
+                        onChange={(event) =>
+                          updateAdjustment(activity, {
+                            finalIntelligenceXp: Number(event.target.value)
+                          })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Disciplina
+                      <input
+                        type="number"
+                        min="0"
+                        value={adjustment.finalDisciplineXp}
+                        onChange={(event) =>
+                          updateAdjustment(activity, {
+                            finalDisciplineXp: Number(event.target.value)
+                          })
+                        }
+                      />
+                    </label>
+                  </div>
+                  <label>
+                    Comentario del ajuste
+                    <textarea
+                      className="validation-adjust-comment"
+                      value={adjustment.comment ?? ''}
+                      onChange={(event) =>
+                        updateAdjustment(activity, {
+                          comment: event.target.value
+                        })
+                      }
+                    />
+                    <span className="field-hint">Este comentario se enviara al backend como comentario final del validador.</span>
+                  </label>
+                </section>
+              ) : null}
               <div className="record-card-footer">
                 {!activity.isFreeActivity ? (
                   <button
                     className="primary-button"
+                    disabled={isBusy}
                     onClick={() =>
                       void runValidationAction(
+                        activity.id,
                         () => api.approveActivity(activity.id),
                         `Actividad #${activity.id} aprobada.`,
                         'No se pudo aprobar la actividad.'
@@ -172,8 +288,10 @@ export function ValidationsPage() {
                 {activity.isFreeActivity ? (
                   <button
                     className="secondary-button"
+                    disabled={isBusy}
                     onClick={() =>
                       void runValidationAction(
+                        activity.id,
                         () => api.adjustActivity(activity.id, adjustment),
                         `Actividad #${activity.id} aprobada con ajuste.`,
                         'No se pudo ajustar la actividad.'
@@ -185,15 +303,17 @@ export function ValidationsPage() {
                 ) : null}
                 <button
                   className="ghost-button"
+                  disabled={isBusy}
                   onClick={() =>
                     void runValidationAction(
+                      activity.id,
                       () => api.rejectActivity(activity.id, 'No hay suficiente evidencia para aprobarla.'),
                       `Actividad #${activity.id} rechazada.`,
                       'No se pudo rechazar la actividad.'
                     )
                   }
                 >
-                  Rechazar
+                  {isBusy ? 'Procesando...' : 'Rechazar'}
                 </button>
               </div>
             </article>

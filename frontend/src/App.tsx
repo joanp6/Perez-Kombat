@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './app/AppShell';
 import { ProtectedRoute } from './app/ProtectedRoute';
+import { CharacterPage } from './pages/CharacterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { LoginPage } from './pages/LoginPage';
@@ -21,6 +22,7 @@ export default function App() {
         }
       >
         <Route index element={<DashboardPage />} />
+        <Route path="character" element={<CharacterPage />} />
         <Route path="activities/new" element={<NewActivityPage />} />
         <Route path="validations" element={<ValidationsPage />} />
         <Route path="history" element={<HistoryPage />} />
