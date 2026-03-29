@@ -1071,6 +1071,10 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
+.validation-snapshot-row-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .validation-snapshot-card {
   display: flex;
   flex-direction: column;
@@ -1291,10 +1295,39 @@ textarea {
   margin: 8px 0 0;
 }
 
+.dashboard-hero-caption {
+  margin-bottom: 8px;
+}
+
 .dashboard-hero-side {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.dashboard-focus-lane {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.dashboard-focus-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(12, 7, 2, 0.3);
+  border: 1px solid rgba(200, 134, 10, 0.1);
+}
+
+.dashboard-focus-card p,
+.dashboard-focus-card strong {
+  margin: 0;
+}
+
+.dashboard-focus-card strong {
+  color: #f0a820;
 }
 
 /* Progress bar — RPG style */
@@ -1716,7 +1749,7 @@ textarea {
 
 .form-shell {
   align-items: start;
-  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 360px);
+  grid-template-columns: minmax(0, 1.65fr) minmax(250px, 320px);
 }
 
 .form-panel,
@@ -1798,6 +1831,19 @@ textarea {
 
 .form-sidebar-item p {
   margin: 0;
+}
+
+.form-checklist {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #c8a060;
+}
+
+.form-checklist li {
+  line-height: 1.45;
 }
 
 .form-inline-note {

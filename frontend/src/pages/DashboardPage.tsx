@@ -267,6 +267,10 @@ export function DashboardPage() {
       to: '/activities/new',
     };
   }, [data, ownPendingActivity, user?.roleKey]);
+  const secondaryLinks = useMemo(
+    () => quickLinks.filter((link) => link.to !== nextAction?.to),
+    [nextAction]
+  );
 
   return (
     <>
@@ -309,7 +313,7 @@ export function DashboardPage() {
               <div className="dashboard-hero-main">
                 <span className="eyebrow">Centro de mando</span>
                 <h2>{data.character.name}</h2>
-                <p className="muted" style={{ marginBottom: '12px' }}>
+                <p className="muted dashboard-hero-caption">
                   {user?.displayName ?? 'Jugador'} | {getRoleLabel(user?.roleKey)} | Etapa {data.character.avatarStage}
                 </p>
                 <p className="dashboard-hero-lead">{roleSummary}</p>
@@ -328,22 +332,29 @@ export function DashboardPage() {
                     <span className="eyebrow">Haz esto ahora</span>
                     <strong>{nextAction.title}</strong>
                     <p className="muted">{nextAction.description}</p>
+                    <div className="page-focus-footer">
+                      <Link className="primary-button" to={nextAction.to}>
+                        {nextAction.ctaLabel}
+                      </Link>
+                    </div>
                   </div>
                 ) : null}
 
                 {riskSignal || likelyResolution ? (
-                  <div className="compact-signal-list">
+                  <div className="dashboard-focus-lane">
                     {riskSignal ? (
-                      <div className="compact-signal-item">
-                        <StatusBadge tone={riskSignal.tone}>{riskSignal.badge}</StatusBadge>
-                        <span className="muted">{riskSignal.description}</span>
-                      </div>
+                      <article className="dashboard-focus-card">
+                        <span className="eyebrow">Riesgo actual</span>
+                        <strong>{riskSignal.title.replace('Riesgo actual: ', '')}</strong>
+                        <p className="muted">{riskSignal.description}</p>
+                      </article>
                     ) : null}
                     {likelyResolution ? (
-                      <div className="compact-signal-item">
-                        <StatusBadge tone={likelyResolution.tone}>{likelyResolution.badge}</StatusBadge>
-                        <span className="muted">{likelyResolution.description}</span>
-                      </div>
+                      <article className="dashboard-focus-card">
+                        <span className="eyebrow">Siguiente cierre probable</span>
+                        <strong>{likelyResolution.title}</strong>
+                        <p className="muted">{likelyResolution.description}</p>
+                      </article>
                     ) : null}
                   </div>
                 ) : null}
@@ -373,23 +384,20 @@ export function DashboardPage() {
               />
               <MetricCard
                 variant="card"
-                label="Siguiente hito"
-                value={levelSummary ? `${levelSummary.xpToNextLevel} XP` : 'Sin datos'}
+                label={hottestChallenge ? 'Reto caliente' : 'Siguiente hito'}
+                value={hottestChallenge ? `${Math.round(hottestChallenge.ratio * 100)}%` : levelSummary ? `${levelSummary.xpToNextLevel} XP` : 'Sin datos'}
                 description={
-                  levelSummary
-                    ? `Para llegar al nivel ${data.character.level + 1}`
-                    : 'Sin lectura disponible'
+                  hottestChallenge
+                    ? hottestChallenge.challenge.title
+                    : levelSummary
+                      ? `Para llegar al nivel ${data.character.level + 1}`
+                      : 'Sin lectura disponible'
                 }
               />
             </div>
 
             <div className="page-focus-footer">
-              {nextAction ? (
-                <Link className="primary-button" to={nextAction.to}>
-                  {nextAction.ctaLabel}
-                </Link>
-              ) : null}
-              {quickLinks.map((link) => (
+              {secondaryLinks.map((link) => (
                 <Link
                   key={link.to}
                   className={link.tone === 'secondary' ? 'secondary-button' : 'ghost-button'}
@@ -410,22 +418,6 @@ export function DashboardPage() {
               <StatBar label="Resistencia" value={data.character.enduranceStat} variant="endurance" />
               <StatBar label="Inteligencia" value={data.character.intelligenceStat} variant="intelligence" />
               <StatBar label="Disciplina" value={data.character.disciplineStat} variant="discipline" />
-              <MetricCard
-                variant="card"
-                label="XP total"
-                value={data.character.totalXp}
-                description={`Siguiente hito: ${levelSummary?.nextLevelXp ?? 100} XP`}
-              />
-              <MetricCard
-                variant="card"
-                label="Cosmeticos"
-                value={data.character.cosmetics.length}
-                description={
-                  data.character.cosmetics.length
-                    ? data.character.cosmetics.map((cosmetic) => cosmetic.cosmeticKey).join(', ')
-                    : 'Aun sin desbloqueos.'
-                }
-              />
             </div>
           </section>
 
@@ -440,6 +432,15 @@ export function DashboardPage() {
                   {challengeSummary.closeToComplete ? `${challengeSummary.closeToComplete} a punto` : 'ritmo estable'}
                 </StatusBadge>
               </div>
+              {hottestChallenge ? (
+                <div className="compact-context-card">
+                  <span className="eyebrow">Prioridad actual</span>
+                  <strong>{hottestChallenge.challenge.title}</strong>
+                  <p className="muted">
+                    {Math.round(hottestChallenge.ratio * 100)}% completado y bonus de {hottestChallenge.challenge.bonusStatXp} XP en {hottestChallenge.challenge.bonusStatType.toLowerCase()}.
+                  </p>
+                </div>
+              ) : null}
               {data.challenges.length ? (
                 <div className="dashboard-list challenge-list">
                   {data.challenges.map((challenge) => (
@@ -462,6 +463,9 @@ export function DashboardPage() {
                   <h2>Actividad reciente</h2>
                   <p className="muted">Tus ultimas hazanas registradas.</p>
                 </div>
+                <Link className="ghost-button" to="/history">
+                  Ver historial
+                </Link>
               </div>
               {data.recentActivities.length ? (
                 <div className="dashboard-list">

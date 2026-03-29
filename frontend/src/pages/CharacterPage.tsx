@@ -268,12 +268,14 @@ export function CharacterPage() {
                 />
                 <MetricCard
                   variant="card"
-                  label="Atributo dominante"
-                  value={statInsights?.strongest.label ?? 'Sin lectura'}
+                  label="Palanca actual"
+                  value={closestChallenge ? closestChallenge.challenge.title : statInsights?.strongest.label ?? 'Sin lectura'}
                   description={
-                    statInsights
-                      ? `${statInsights.strongest.value} puntos actuales`
-                      : 'Sin lectura disponible'
+                    closestChallenge
+                      ? `${Math.round(closestChallenge.ratio * 100)}% completado`
+                      : statInsights
+                        ? `${statInsights.strongest.value} puntos actuales`
+                        : 'Sin lectura disponible'
                   }
                 />
               </div>
@@ -302,7 +304,7 @@ export function CharacterPage() {
             <div className="dashboard-section-header">
               <div>
                 <h2>Progreso</h2>
-                <p className="muted">Las lecturas que mejor resumen donde esta tu Titan ahora mismo.</p>
+                <p className="muted">Las dos lecturas que mejor resumen donde esta tu Titan ahora mismo.</p>
               </div>
               <StatusBadge tone="completed">Etapa {data.character.avatarStage}</StatusBadge>
             </div>
@@ -316,8 +318,14 @@ export function CharacterPage() {
               <MetricCard
                 variant="card"
                 label="Siguiente hito"
-                value={levelSummary ? `${levelSummary.xpToNextLevel} XP` : 'Sin datos'}
-                description={levelSummary ? `Objetivo inmediato: nivel ${data.character.level + 1}` : 'Sin lectura disponible'}
+                value={closestChallenge ? closestChallenge.challenge.title : levelSummary ? `${levelSummary.xpToNextLevel} XP` : 'Sin datos'}
+                description={
+                  closestChallenge
+                    ? `Bonus ${closestChallenge.challenge.bonusStatXp} XP en ${closestChallenge.challenge.bonusStatType.toLowerCase()}`
+                    : levelSummary
+                      ? `Objetivo inmediato: nivel ${data.character.level + 1}`
+                      : 'Sin lectura disponible'
+                }
               />
             </div>
           </section>

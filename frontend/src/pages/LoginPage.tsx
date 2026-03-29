@@ -77,7 +77,7 @@ export function LoginPage() {
       <form className="auth-card auth-login-card" onSubmit={handleSubmit}>
         <div className="auth-login-header">
           <h1 className="auth-login-title">PEREZ KOMBAT</h1>
-          <p className="muted auth-login-subtitle">Elige a Josep o Joan y entra en el bucle principal del MVP</p>
+          <p className="muted auth-login-subtitle">Elige un Titan y entra directo en el circuito principal</p>
         </div>
 
         <div className="auth-preset-grid">
@@ -118,12 +118,6 @@ export function LoginPage() {
             label="Titan seleccionado"
             value={selectedPreset.label}
             description={getRoleLabel(selectedPreset.roleKey)}
-          />
-          <MetricCard
-            variant="card"
-            label="Usuario demo"
-            value={selectedPreset.username}
-            description={`Password demo: ${selectedPreset.passwordHint}`}
           />
           <MetricCard
             variant="card"

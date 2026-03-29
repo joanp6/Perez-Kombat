@@ -173,8 +173,8 @@ export function NewActivityPage() {
             {generatedTitle} entrara con fecha {activityDate} e intensidad {getIntensityLabel(intensity).toLowerCase()}.
             {' '}
             {isFreeSelection
-              ? `Despues ${reviewerLabel} tendra que ajustarla manualmente.`
-              : `Despues ${reviewerLabel} la vera con propuesta automatica lista para approve.`}
+              ? `${reviewerLabel} tendra que ajustarla manualmente.`
+              : `${reviewerLabel} la vera con propuesta automatica lista para approve.`}
           </p>
           <div className="inline-actions">
             <StatusBadge tone={isFreeSelection ? 'adjusted' : 'approved'}>
@@ -209,14 +209,11 @@ export function NewActivityPage() {
             <div>
               <span className="eyebrow">Formulario</span>
               <h2>Registro guiado</h2>
-              <p className="muted">Primero elige el preset, despues completa los datos base y anade contexto solo si ayuda de verdad al cierre.</p>
+              <p className="muted">Cuatro pasos, una sola idea: registrar rapido y dejar el cierre bien encaminado.</p>
             </div>
             <div className="inline-actions">
               <StatusBadge tone={isFreeSelection ? 'adjusted' : 'approved'}>
                 {isFreeSelection ? 'libre' : 'estructurada'}
-              </StatusBadge>
-              <StatusBadge tone={isFreeSelection ? 'pending' : 'completed'}>
-                {isFreeSelection ? 'requiere ajuste' : 'propone XP automatico'}
               </StatusBadge>
             </div>
           </div>
@@ -243,7 +240,7 @@ export function NewActivityPage() {
               })}
             </div>
             <p className="muted">
-              Usa un atajo y luego afina intensidad, cantidad o comentario sin salir del flujo.
+              Elige un preset y luego afina solo lo necesario.
             </p>
           </section>
 
@@ -362,14 +359,15 @@ export function NewActivityPage() {
           <div className="form-note">
             <span className="eyebrow">Despues del alta</span>
             <strong>{isFreeSelection ? 'Actividad libre' : 'Actividad estructurada'}</strong>
-            <p className="muted">
-              {isFreeSelection
-                ? 'Usala cuando el preset estructurado no represente bien lo que has hecho.'
-                : 'Mantiene el flujo normal del MVP y deja la propuesta automatica preparada para validacion.'}
-            </p>
-            <p className="muted">
-              Lo normal despues es revisar Historial o Personaje cuando {reviewerLabel} haya cerrado la actividad.
-            </p>
+            <ul className="form-checklist">
+              <li>
+                {isFreeSelection
+                  ? 'Entrara en Validaciones como trabajo manual.'
+                  : 'Entrara en Validaciones con propuesta automatica.'}
+              </li>
+              <li>{reviewerLabel} sera quien normalmente la cierre.</li>
+              <li>Despues podras seguirla desde Historial o Personaje.</li>
+            </ul>
           </div>
         </aside>
       </div>

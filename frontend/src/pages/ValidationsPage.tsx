@@ -397,6 +397,7 @@ export function ValidationsPage() {
                   const adjustment = getAdjustment(activity);
                   const isBusy = busyActivityId === activity.id;
                   const totalImpact = getAdjustmentTotal(adjustment);
+                  const hasAuthorContext = Boolean(activity.description?.trim());
 
                   return (
                     <article className="panel record-card validation-record-card" key={activity.id}>
@@ -428,25 +429,20 @@ export function ValidationsPage() {
                             ? 'Actividad libre: reparte XP, deja comentario y luego cierra.'
                             : 'Actividad estructurada: contrasta el contexto y aprueba si encaja.'}
                         </strong>
-                        <span className="muted">
-                          {activity.description || 'Sin comentario adicional del autor.'}
-                        </span>
+                        {hasAuthorContext ? (
+                          <span className="muted">{activity.description}</span>
+                        ) : null}
                       </div>
 
-                      <div className="validation-snapshot-row validation-snapshot-row-lean">
-                        <div className="validation-snapshot-card">
-                          <span className="eyebrow">Ruta de cierre</span>
-                          <strong>{activity.isFreeActivity ? 'Adjust manual' : 'Approve directo'}</strong>
-                          <p className="muted">
-                            {activity.isFreeActivity
-                              ? 'La propuesta visible se usa solo como punto de partida editable.'
-                              : 'La actividad ya viene con una propuesta automatica lista para contraste.'}
-                          </p>
-                        </div>
+                      <div className="validation-snapshot-row validation-snapshot-row-single">
                         <div className="validation-snapshot-card">
                           <span className="eyebrow">Impacto actual</span>
                           <strong>{totalImpact} XP</strong>
-                          <p className="muted">{formatAdjustment(adjustment)}</p>
+                          <p className="muted">
+                            {activity.isFreeActivity
+                              ? `Adjust manual con reparto editable. ${formatAdjustment(adjustment)}`
+                              : 'Approve directo con propuesta automatica lista para contraste.'}
+                          </p>
                         </div>
                       </div>
 
