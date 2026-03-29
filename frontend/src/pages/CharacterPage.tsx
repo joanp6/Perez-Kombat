@@ -291,12 +291,6 @@ export function CharacterPage() {
             />
             <MetricCard
               variant="card"
-              label="Retos activos"
-              value={challengeSummary.active}
-              description={`${challengeSummary.closeToComplete} cerca de cerrar`}
-            />
-            <MetricCard
-              variant="card"
               label="Reto prioritario"
               value={closestChallenge?.challenge.title ?? 'Sin urgencia'}
               description={
@@ -316,12 +310,6 @@ export function CharacterPage() {
               label="A vigilar"
               value={statInsights?.weakest.label ?? 'Sin datos'}
               description={statInsights ? `${statInsights.weakest.value} puntos actuales` : 'Sin lectura disponible'}
-            />
-            <MetricCard
-              variant="card"
-              label="Cosmeticos"
-              value={data.character.cosmetics.length}
-              description={data.character.cosmetics.length ? 'Desbloqueos activos del personaje' : 'Aun no hay desbloqueos'}
             />
           </section>
 

@@ -18,19 +18,14 @@ export function RankingPage() {
 
   const summary = useMemo(() => {
     const leader = items[0] ?? null;
-    const runnerUp = items[1] ?? null;
     const currentUserIndex = items.findIndex((item) => item.displayName === user?.displayName);
 
     return {
       leader,
-      runnerUp,
       highestLevel: leader?.level ?? 0,
-      totalPlayers: items.length,
       currentUserRank: currentUserIndex >= 0 ? currentUserIndex + 1 : null,
     };
   }, [items, user?.displayName]);
-
-  const podium = useMemo(() => items.slice(0, 3), [items]);
   const leaderboardGaps = useMemo(() => {
     if (!items.length) {
       return [];
@@ -126,9 +121,9 @@ export function RankingPage() {
           />
           <MetricCard
             variant="card"
-            label="Jugadores"
-            value={summary.totalPlayers}
-            description="Participantes visibles en el ranking"
+            label="Pulso del duelo"
+            value={rivalry ? `${rivalry.xpGap} XP` : 'Sin duelo'}
+            description={rivalry ? `${rivalry.statsGap} puntos de stats de diferencia` : 'Aun no hay lectura comparativa'}
           />
         </section>
       ) : null}
@@ -256,34 +251,6 @@ export function RankingPage() {
                 </article>
               ))}
             </div>
-          </section>
-
-          <section className="ranking-podium-grid">
-            {podium.map((item, index) => (
-              <article
-                className={`panel ranking-podium-card${index === 0 ? ' leader' : ''}${item.displayName === user?.displayName ? ' current-user' : ''}`}
-                key={item.userId}
-              >
-                <div className="ranking-podium-header">
-                  <span className="ranking-position">#{index + 1}</span>
-                  <StatusBadge tone={index === 0 ? 'approved' : index === 1 ? 'adjusted' : 'pending'}>
-                    {index === 0 ? 'lider' : index === 1 ? 'persigue' : 'acecha'}
-                  </StatusBadge>
-                </div>
-                <div>
-                  <strong className="ranking-podium-name">{item.displayName}</strong>
-                  <p className="muted">{item.characterName}</p>
-                </div>
-                <div className="detail-list">
-                  <MetricCard variant="stack" value={item.level} description="nivel" />
-                  <MetricCard variant="stack" value={item.totalXp} description="XP total" />
-                  <MetricCard variant="stack" value={item.sumStats} description="suma stats" />
-                </div>
-                <p className="muted">
-                  F {item.physicalStat} | E {item.enduranceStat} | I {item.intelligenceStat} | D {item.disciplineStat}
-                </p>
-              </article>
-            ))}
           </section>
 
           <section className="panel table-shell">

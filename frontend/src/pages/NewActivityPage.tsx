@@ -179,7 +179,6 @@ export function NewActivityPage() {
           description={isFreeSelection ? 'La actividad libre pedira ajuste manual' : 'La estructurada entrara con propuesta'}
         />
         <MetricCard variant="card" label="Titulo generado" value={generatedTitle} description={`${amountValue} ${amountUnit} | intensidad ${getIntensityLabel(intensity)}`} />
-        <MetricCard variant="card" label="Fecha seleccionada" value={activityDate} description={`Preset activo ${category}/${type}`} />
       </section>
 
       <section className="form-flow-preview">

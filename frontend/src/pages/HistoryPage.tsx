@@ -39,31 +39,6 @@ export function HistoryPage() {
     [items]
   );
 
-  const summary = useMemo(() => {
-    const approved = items.filter((item) => item.status === 'approved').length;
-    const adjusted = items.filter((item) => item.status === 'adjusted').length;
-    const rejected = items.filter((item) => item.status === 'rejected').length;
-    const totalGeneralXp = items.reduce((total, item) => total + item.finalGeneralXp, 0);
-    const totalStatXp = items.reduce(
-      (total, item) =>
-        total +
-        item.finalPhysicalXp +
-        item.finalEnduranceXp +
-        item.finalIntelligenceXp +
-        item.finalDisciplineXp,
-      0
-    );
-
-    return {
-      approved,
-      adjusted,
-      rejected,
-      totalGeneralXp,
-      totalStatXp,
-      latest: items[0] ?? null,
-    };
-  }, [items]);
-
   const filteredSummary = useMemo(() => {
     return {
       total: filteredItems.length,
@@ -84,7 +59,6 @@ export function HistoryPage() {
     };
   }, [filteredItems]);
 
-  const recentItems = useMemo(() => filteredItems.slice(0, 3), [filteredItems]);
   const timelineItems = useMemo(() => filteredItems.slice(0, 5), [filteredItems]);
 
   useEffect(() => {
@@ -124,13 +98,7 @@ export function HistoryPage() {
           />
           <MetricCard
             variant="card"
-            label="XP de stats"
-            value={filteredSummary.totalStatXp}
-            description="Suma visible de F, E, I y D en esta vista"
-          />
-          <MetricCard
-            variant="card"
-            label="Aprobadas / Ajustadas"
+            label="Estado visible"
             value={`${filteredSummary.approved} / ${filteredSummary.adjusted}`}
             description={`${filteredSummary.rejected} rechazadas`}
           />
@@ -196,77 +164,47 @@ export function HistoryPage() {
 
       {!loading && !error && filteredItems.length > 0 ? (
         <>
-          <section className="history-hero-grid">
-            <article className="panel history-hero-card">
-              <div className="history-hero-copy">
-                <span className="eyebrow">Ultimo cierre</span>
-                <h2>{filteredSummary.latest?.title}</h2>
-                <p className="muted">
-                  {filteredSummary.latest?.activityDate} | {filteredSummary.latest?.category}/{filteredSummary.latest?.type}
-                </p>
-              </div>
-              <div className="record-card-badges">
-                {filteredSummary.latest ? (
-                  <StatusBadge tone={filteredSummary.latest.status}>
-                    {getActivityStatusLabel(filteredSummary.latest.status)}
-                  </StatusBadge>
-                ) : null}
-              </div>
-              <div className="detail-list">
-                <MetricCard
-                  variant="card"
-                  label="XP final"
-                  value={`${filteredSummary.latest?.finalGeneralXp ?? 0} XP`}
-                  description="Resultado general aplicado"
-                />
-                <MetricCard
-                  variant="card"
-                  label="Comentario"
-                  value={filteredSummary.latest?.validatorComment ?? 'Sin comentario'}
-                  description="Ultimo mensaje del validador"
-                />
-              </div>
-              <div className="history-context-actions">
-                <Link className="primary-button" to="/activities/new">
-                  Registrar otra actividad
-                </Link>
-                <Link className="ghost-button" to="/ranking">
-                  Ver ranking
-                </Link>
-              </div>
-            </article>
-
-            <section className="panel history-recent-shell">
-              <div className="dashboard-section-header">
-                <div>
-                  <span className="eyebrow">Cierres recientes</span>
-                  <h2>Lectura rapida</h2>
-                  <p className="muted">Tres entradas para revisar de un vistazo antes de bajar al detalle.</p>
-                </div>
-              </div>
-              <div className="history-recent-list">
-                {recentItems.map((item) => (
-                  <article className="history-recent-card" key={item.activityId}>
-                    <div>
-                      <strong>{item.title}</strong>
-                      <p className="muted">{item.activityDate}</p>
-                    </div>
-                    <div className="history-recent-meta">
-                      <StatusBadge tone={item.status}>{getActivityStatusLabel(item.status)}</StatusBadge>
-                      <span className="muted">{item.finalGeneralXp} XP</span>
-                    </div>
-                  </article>
-                ))}
-              </div>
-              <div className="history-context-actions">
-                <Link className="ghost-button" to="/character">
-                  Ver personaje
-                </Link>
-                <Link className="ghost-button" to="/validations">
-                  Abrir validaciones
-                </Link>
-              </div>
-            </section>
+          <section className="panel history-hero-card">
+            <div className="history-hero-copy">
+              <span className="eyebrow">Ultimo cierre</span>
+              <h2>{filteredSummary.latest?.title}</h2>
+              <p className="muted">
+                {filteredSummary.latest?.activityDate} | {filteredSummary.latest?.category}/{filteredSummary.latest?.type}
+              </p>
+            </div>
+            <div className="record-card-badges">
+              {filteredSummary.latest ? (
+                <StatusBadge tone={filteredSummary.latest.status}>
+                  {getActivityStatusLabel(filteredSummary.latest.status)}
+                </StatusBadge>
+              ) : null}
+              <StatusBadge tone="completed">{filteredSummary.totalStatXp} XP de stats</StatusBadge>
+            </div>
+            <div className="detail-list">
+              <MetricCard
+                variant="card"
+                label="XP final"
+                value={`${filteredSummary.latest?.finalGeneralXp ?? 0} XP`}
+                description="Resultado general aplicado"
+              />
+              <MetricCard
+                variant="card"
+                label="Comentario"
+                value={filteredSummary.latest?.validatorComment ?? 'Sin comentario'}
+                description="Ultimo mensaje del validador"
+              />
+            </div>
+            <div className="history-context-actions">
+              <Link className="primary-button" to="/activities/new">
+                Registrar otra actividad
+              </Link>
+              <Link className="ghost-button" to="/ranking">
+                Ver ranking
+              </Link>
+              <Link className="ghost-button" to="/character">
+                Ver personaje
+              </Link>
+            </div>
           </section>
 
           <section className="panel table-shell">

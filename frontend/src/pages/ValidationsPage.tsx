@@ -352,9 +352,12 @@ export function ValidationsPage() {
         <section className="page-summary-grid">
           <MetricCard variant="card" label="Pendientes totales" value={summary.total} description="Vista actual de la cola" />
           <MetricCard variant="card" label="Autores visibles" value={summary.authors} description="Autores tras aplicar filtros" />
-          <MetricCard variant="card" label="Libres" value={summary.freeItems} description="Requieren ajuste manual" />
-          <MetricCard variant="card" label="Estructuradas" value={summary.structuredItems} description="Pueden aprobarse con propuesta" />
-          <MetricCard variant="card" label="Alta intensidad" value={summary.highIntensity} description="Pendientes visibles marcados como alta intensidad" />
+          <MetricCard
+            variant="card"
+            label="Ruta dominante"
+            value={summary.freeItems > summary.structuredItems ? 'adjust' : 'approve'}
+            description={`${summary.freeItems} libres | ${summary.structuredItems} estructuradas`}
+          />
           <MetricCard variant="card" label="Impacto editable" value={`${summary.manualImpact} XP`} description="Suma visible del impacto potencial tras filtros" />
         </section>
       ) : null}

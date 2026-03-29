@@ -26,8 +26,6 @@ const quickLinks = [
   { to: '/activities/new', label: 'Registrar hazana', tone: 'primary' as const },
   { to: '/character', label: 'Personaje', tone: 'secondary' as const },
   { to: '/validations', label: 'Validaciones', tone: 'ghost' as const },
-  { to: '/history', label: 'Historial', tone: 'ghost' as const },
-  { to: '/ranking', label: 'Ranking', tone: 'ghost' as const },
 ];
 
 const STAT_MAX = 20;
@@ -416,27 +414,6 @@ export function DashboardPage() {
               ) : null}
             </section>
           ) : null}
-
-          <section className="page-summary-grid">
-            <MetricCard
-              variant="card"
-              label="Retos activos"
-              value={challengeSummary.active}
-              description={`${challengeSummary.closeToComplete} cerca de cerrar`}
-            />
-            <MetricCard
-              variant="card"
-              label="Actividad reciente"
-              value={data.recentActivities.length}
-              description="Ultimos registros cargados en esta arena"
-            />
-            <MetricCard
-              variant="card"
-              label="Pendientes visibles"
-              value={data.pendingItems.length}
-              description="Acciones de validacion abiertas para este usuario"
-            />
-          </section>
 
           <section>
             <div className="dashboard-subsection-header">
