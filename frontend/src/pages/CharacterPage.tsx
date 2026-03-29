@@ -23,7 +23,6 @@ const quickLinks = [
   { to: '/activities/new', label: 'Registrar hazana', tone: 'primary' as const },
   { to: '/validations', label: 'Validaciones', tone: 'secondary' as const },
   { to: '/history', label: 'Historial', tone: 'ghost' as const },
-  { to: '/ranking', label: 'Ranking', tone: 'ghost' as const },
 ];
 
 const STAT_MAX = 20;
@@ -197,7 +196,7 @@ export function CharacterPage() {
     <>
       <SectionHeader
         title="Personaje"
-        description="Hoja del Titan actual: progreso, atributos y retos que empujan la siguiente subida."
+        description="Hoja del Titan actual: progreso visual, atributos y foco inmediato del personaje."
         actions={
           <>
             <Link className="primary-button" to="/activities/new">
@@ -284,8 +283,8 @@ export function CharacterPage() {
           <section className="panel character-panel">
             <div className="dashboard-section-header">
               <div>
-                <h2>Progreso y equipo</h2>
-                <p className="muted">Las cuatro lecturas que mejor resumen el estado del personaje.</p>
+                <h2>Progreso</h2>
+                <p className="muted">Las lecturas que mejor resumen donde esta tu Titan ahora mismo.</p>
               </div>
               <StatusBadge tone="completed">Etapa {data.character.avatarStage}</StatusBadge>
             </div>
@@ -304,12 +303,6 @@ export function CharacterPage() {
               />
               <MetricCard
                 variant="card"
-                label="Cosmeticos activos"
-                value={data.character.cosmetics.length}
-                description={data.character.cosmetics.length ? 'Desbloqueos visibles del personaje' : 'Todavia no hay cosmeticos activos'}
-              />
-              <MetricCard
-                variant="card"
                 label="Palanca recomendada"
                 value={closestChallenge?.challenge.bonusStatType ?? statInsights?.weakest.label ?? 'Sin foco'}
                 description={
@@ -320,6 +313,18 @@ export function CharacterPage() {
                       : 'Sin lectura disponible'
                 }
               />
+            </div>
+          </section>
+
+          <section className="panel character-panel">
+            <div className="dashboard-section-header">
+              <div>
+                <h2>Equipo visual</h2>
+                <p className="muted">Cosmeticos visibles y variantes guardadas por slot.</p>
+              </div>
+              <StatusBadge tone={data.character.cosmetics.length ? 'approved' : 'completed'}>
+                {data.character.cosmetics.length ? `${data.character.cosmetics.length} cosmeticos` : 'sin cosmeticos'}
+              </StatusBadge>
             </div>
             <div className="character-loadout-grid">
               {cosmeticLoadout.length ? (

@@ -624,6 +624,41 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
+.compact-signal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compact-signal-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(12, 7, 2, 0.28);
+  border: 1px solid rgba(200, 134, 10, 0.1);
+}
+
+.compact-signal-item span {
+  line-height: 1.45;
+}
+
+.compact-filter-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.compact-filter-field {
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+.compact-filter-field select {
+  min-height: 46px;
+}
+
 .history-hero-grid,
 .ranking-podium-grid {
   display: grid;
@@ -680,7 +715,7 @@ textarea {
 .history-toolbar {
   display: grid;
   gap: 16px;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) minmax(180px, 240px);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
   align-items: end;
 }
 
@@ -1090,7 +1125,7 @@ textarea {
 .validation-group-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .validation-group-header {
@@ -1119,7 +1154,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: rgba(12, 7, 2, 0.38);
   border: 1px solid rgba(200, 134, 10, 0.12);
@@ -1629,7 +1664,7 @@ textarea {
 .form-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .form-panel-header {
@@ -1653,23 +1688,7 @@ textarea {
 .form-section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-}
-
-.form-flow-preview {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-
-.form-flow-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.form-flow-card p {
-  margin: 0;
+  gap: 12px;
 }
 
 .form-section + .form-section {
@@ -1698,6 +1717,8 @@ textarea {
 .form-note {
   padding: 14px;
   background: rgba(14, 8, 2, 0.65);
+  border-radius: 10px;
+  border: 1px solid rgba(200, 134, 10, 0.12);
 }
 
 .form-inline-note {
@@ -2102,7 +2123,7 @@ pre.inline-code {
   .workflow-guide-inline,
   .ranking-context-grid,
   .page-inline-metrics,
-  .form-flow-preview {
+  .compact-filter-grid {
     grid-template-columns: 1fr;
   }
 

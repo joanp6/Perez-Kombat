@@ -251,7 +251,7 @@ export function ValidationsPage() {
     <>
       <SectionHeader
         title="Validaciones"
-        description="Mesa de trabajo del MVP: resolver la cola sin perder tiempo ni contexto."
+        description="Mesa de trabajo del MVP: una cola clara, filtros compactos y decisiones rapidas."
         actions={
           <>
             <Link className="primary-button" to="/history">
@@ -290,79 +290,35 @@ export function ValidationsPage() {
             <MetricCard variant="card" label="Autores" value={summary.authors || 0} description="Autores visibles con los filtros actuales" />
           </div>
           {items.length > 0 ? (
-            <div className="page-focus-footer page-focus-footer-stack">
-              <div className="validation-filter-row">
-                <button
-                  className={`filter-chip${routeFilter === 'all' ? ' active' : ''}`}
-                  type="button"
-                  onClick={() => setRouteFilter('all')}
-                >
-                  Todo ({baseSummary.total})
-                </button>
-                <button
-                  className={`filter-chip${routeFilter === 'approve' ? ' active' : ''}`}
-                  type="button"
-                  onClick={() => setRouteFilter('approve')}
-                >
-                  Approve ({baseSummary.structuredItems})
-                </button>
-                <button
-                  className={`filter-chip${routeFilter === 'adjust' ? ' active' : ''}`}
-                  type="button"
-                  onClick={() => setRouteFilter('adjust')}
-                >
-                  Adjust ({baseSummary.freeItems})
-                </button>
-              </div>
-              <div className="validation-filter-row">
-                <button
-                  className={`filter-chip${intensityFilter === 'all' ? ' active' : ''}`}
-                  type="button"
-                  onClick={() => setIntensityFilter('all')}
-                >
-                  Todas las intensidades
-                </button>
-                <button
-                  className={`filter-chip${intensityFilter === 'high' ? ' active' : ''}`}
-                  type="button"
-                  onClick={() => setIntensityFilter('high')}
-                >
-                  Alta ({baseSummary.highIntensity})
-                </button>
-                <button
-                  className={`filter-chip${intensityFilter === 'medium' ? ' active' : ''}`}
-                  type="button"
-                  onClick={() => setIntensityFilter('medium')}
-                >
-                  Media ({baseSummary.mediumIntensity})
-                </button>
-                <button
-                  className={`filter-chip${intensityFilter === 'low' ? ' active' : ''}`}
-                  type="button"
-                  onClick={() => setIntensityFilter('low')}
-                >
-                  Baja ({baseSummary.lowIntensity})
-                </button>
-              </div>
-              <div className="validation-filter-row">
-                <button
-                  className={`filter-chip${authorFilter === 'all' ? ' active' : ''}`}
-                  type="button"
-                  onClick={() => setAuthorFilter('all')}
-                >
-                  Todos los autores
-                </button>
-                {authorOptions.map((author) => (
-                  <button
-                    key={author}
-                    className={`filter-chip${authorFilter === author ? ' active' : ''}`}
-                    type="button"
-                    onClick={() => setAuthorFilter(author)}
-                  >
-                    {author}
-                  </button>
-                ))}
-              </div>
+            <div className="page-focus-footer page-focus-footer-stack compact-filter-grid">
+              <label className="compact-filter-field">
+                Ruta
+                <select value={routeFilter} onChange={(event) => setRouteFilter(event.target.value as typeof routeFilter)}>
+                  <option value="all">Todo ({baseSummary.total})</option>
+                  <option value="approve">Approve ({baseSummary.structuredItems})</option>
+                  <option value="adjust">Adjust ({baseSummary.freeItems})</option>
+                </select>
+              </label>
+              <label className="compact-filter-field">
+                Intensidad
+                <select value={intensityFilter} onChange={(event) => setIntensityFilter(event.target.value as typeof intensityFilter)}>
+                  <option value="all">Todas</option>
+                  <option value="high">Alta ({baseSummary.highIntensity})</option>
+                  <option value="medium">Media ({baseSummary.mediumIntensity})</option>
+                  <option value="low">Baja ({baseSummary.lowIntensity})</option>
+                </select>
+              </label>
+              <label className="compact-filter-field">
+                Autor
+                <select value={authorFilter} onChange={(event) => setAuthorFilter(event.target.value)}>
+                  <option value="all">Todos ({authorOptions.length || 0})</option>
+                  {authorOptions.map((author) => (
+                    <option key={author} value={author}>
+                      {author}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           ) : null}
         </section>
@@ -451,7 +407,7 @@ export function ValidationsPage() {
                           <span className="eyebrow">Actividad pendiente</span>
                           <h2>{activity.title}</h2>
                           <p className="muted">
-                            {activity.activityDate} | {activity.amountValue} {activity.amountUnit} | {activity.authorDisplayName}
+                            {activity.activityDate} | {activity.amountValue} {activity.amountUnit}
                           </p>
                         </div>
                         <div className="record-card-badges">
@@ -465,7 +421,7 @@ export function ValidationsPage() {
                       <div className="record-card-meta">
                         <span>{activity.category}/{activity.type}</span>
                         <span>Intensidad {getIntensityLabel(activity.intensity)}</span>
-                        <span>{activity.isFreeActivity ? 'Ruta: ajuste manual' : 'Ruta: aprobacion directa'}</span>
+                        <span>{activity.isFreeActivity ? 'Ajuste manual' : 'Aprobacion directa'}</span>
                       </div>
 
                       <div className="validation-guidance">

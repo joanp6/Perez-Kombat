@@ -91,34 +91,31 @@ export function HistoryPage() {
         <section className="panel history-toolbar">
           <div>
             <span className="eyebrow">Filtros de lectura</span>
-            <strong>Ajusta la vista sin cambiar datos reales</strong>
+            <strong>Reduce la vista sin tocar datos reales</strong>
             <p className="muted">Filtra por estado o por tipo para localizar mas rapido cada cierre.</p>
           </div>
-          <div className="validation-filter-row">
-            <button className={`filter-chip${statusFilter === 'all' ? ' active' : ''}`} type="button" onClick={() => setStatusFilter('all')}>
-              Todo
-            </button>
-            <button className={`filter-chip${statusFilter === 'approved' ? ' active' : ''}`} type="button" onClick={() => setStatusFilter('approved')}>
-              Aprobadas
-            </button>
-            <button className={`filter-chip${statusFilter === 'adjusted' ? ' active' : ''}`} type="button" onClick={() => setStatusFilter('adjusted')}>
-              Ajustadas
-            </button>
-            <button className={`filter-chip${statusFilter === 'rejected' ? ' active' : ''}`} type="button" onClick={() => setStatusFilter('rejected')}>
-              Rechazadas
-            </button>
+          <div className="compact-filter-grid">
+            <label className="compact-filter-field">
+              Estado
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}>
+                <option value="all">Todo</option>
+                <option value="approved">Aprobadas</option>
+                <option value="adjusted">Ajustadas</option>
+                <option value="rejected">Rechazadas</option>
+              </select>
+            </label>
+            <label className="compact-filter-field">
+              Tipo
+              <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
+                <option value="all">Todos los tipos</option>
+                {typeOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-          <label className="history-filter-select">
-            Tipo
-            <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
-              <option value="all">Todos los tipos</option>
-              {typeOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
         </section>
       ) : null}
 
@@ -170,7 +167,7 @@ export function HistoryPage() {
             <div className="page-focus-side">
               <MetricCard variant="card" label="Registros" value={filteredSummary.total} description="Entradas visibles con los filtros actuales" />
               <MetricCard variant="card" label="XP aplicado" value={filteredSummary.totalGeneralXp} description="XP general acumulado en esta vista" />
-              <MetricCard variant="card" label="Estado visible" value={`${filteredSummary.approved} / ${filteredSummary.adjusted}`} description={`${filteredSummary.rejected} rechazadas`} />
+              <MetricCard variant="card" label="Estados" value={`${filteredSummary.approved} / ${filteredSummary.adjusted}`} description={`${filteredSummary.rejected} rechazadas`} />
             </div>
             <div className="page-focus-footer">
               <Link className="primary-button" to="/activities/new">

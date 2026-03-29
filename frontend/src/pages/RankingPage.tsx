@@ -69,7 +69,7 @@ export function RankingPage() {
     <>
       <SectionHeader
         title="Ranking"
-        description="Comparativa general del MVP con foco en el duelo Josep-Joan y la distancia al lider."
+        description="Comparativa general del MVP con foco en el duelo Josep-Joan y en quien marca el ritmo."
         actions={
           <>
             <Link className="primary-button" to="/character">
@@ -115,19 +115,22 @@ export function RankingPage() {
                   {currentUserSnapshot ? `puesto #${currentUserSnapshot.position}` : 'fuera de tabla'}
                 </StatusBadge>
               </div>
-              <div className="page-focus-note">
-                <span className="eyebrow">Tu posicion</span>
-                <strong>
-                  {currentUserSnapshot
-                    ? `${currentUserSnapshot.current.displayName} esta en el puesto #${currentUserSnapshot.position}`
-                    : 'Aun no apareces en la tabla'}
-                </strong>
-                <p className="muted">
-                  {currentUserSnapshot?.ahead
-                    ? `Por delante esta ${currentUserSnapshot.ahead.displayName}. Por detras presiona ${currentUserSnapshot.behind?.displayName ?? 'nadie de momento'}.`
-                    : 'Esta zona te dira a quien persigues y quien te pisa los talones.'}
-                </p>
-              </div>
+              {currentUserSnapshot ? (
+                <div className="compact-signal-list">
+                  <div className="compact-signal-item">
+                    <StatusBadge tone="approved">puesto #{currentUserSnapshot.position}</StatusBadge>
+                    <span className="muted">
+                      Por delante esta {currentUserSnapshot.ahead?.displayName ?? 'el lider'}.
+                    </span>
+                  </div>
+                  <div className="compact-signal-item">
+                    <StatusBadge tone="pending">presion</StatusBadge>
+                    <span className="muted">
+                      Por detras viene {currentUserSnapshot.behind?.displayName ?? 'nadie de momento'}.
+                    </span>
+                  </div>
+                </div>
+              ) : null}
             </div>
             <div className="page-focus-side">
               <MetricCard
@@ -138,15 +141,9 @@ export function RankingPage() {
               />
               <MetricCard
                 variant="card"
-                label="Brecha XP"
-                value={rivalry?.xpGap ?? 0}
-                description={rivalry ? `${rivalry.levelGap} niveles de diferencia` : 'Sin comparativa activa'}
-              />
-              <MetricCard
-                variant="card"
-                label="Brecha stats"
-                value={rivalry?.statsGap ?? 0}
-                description={rivalry ? `${rivalry.chaser.displayName} sigue presionando` : 'Sin comparativa activa'}
+                label="Brecha actual"
+                value={rivalry ? `${rivalry.xpGap} XP` : 'Sin comparativa'}
+                description={rivalry ? `${rivalry.levelGap} niveles | ${rivalry.statsGap} stats` : 'Sin comparativa activa'}
               />
             </div>
             <div className="page-focus-footer">

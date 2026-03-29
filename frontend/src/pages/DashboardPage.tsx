@@ -272,7 +272,7 @@ export function DashboardPage() {
     <>
       <SectionHeader
         title="Arena"
-        description="Tu punto de entrada al circuito del MVP: que toca hacer ahora y donde esta el siguiente avance."
+        description="Tu home operativa: una accion principal, el estado del circuito y lo siguiente que merece atencion."
         actions={
           <>
             <Link className="primary-button" to="/activities/new">
@@ -330,6 +330,23 @@ export function DashboardPage() {
                     <p className="muted">{nextAction.description}</p>
                   </div>
                 ) : null}
+
+                {riskSignal || likelyResolution ? (
+                  <div className="compact-signal-list">
+                    {riskSignal ? (
+                      <div className="compact-signal-item">
+                        <StatusBadge tone={riskSignal.tone}>{riskSignal.badge}</StatusBadge>
+                        <span className="muted">{riskSignal.description}</span>
+                      </div>
+                    ) : null}
+                    {likelyResolution ? (
+                      <div className="compact-signal-item">
+                        <StatusBadge tone={likelyResolution.tone}>{likelyResolution.badge}</StatusBadge>
+                        <span className="muted">{likelyResolution.description}</span>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </div>
 
@@ -350,26 +367,18 @@ export function DashboardPage() {
             <div className="page-focus-side">
               <MetricCard
                 variant="card"
-                label="Nivel"
-                value={data.character.level}
-                description={`${data.character.totalXp} XP acumulados`}
-              />
-              <MetricCard
-                variant="card"
                 label="Pendientes"
                 value={data.pendingItems.length}
-                description={
-                  data.pendingItems.length ? 'Hay actividades esperando tu juicio.' : 'Sin pendientes ahora mismo.'
-                }
+                description={data.pendingItems.length ? 'Cola esperando tu cierre' : 'Sin bloqueos inmediatos'}
               />
               <MetricCard
                 variant="card"
-                label="Reto caliente"
-                value={hottestChallenge?.challenge.title ?? 'Sin foco urgente'}
+                label="Siguiente hito"
+                value={levelSummary ? `${levelSummary.xpToNextLevel} XP` : 'Sin datos'}
                 description={
-                  hottestChallenge
-                    ? `${Math.round(hottestChallenge.ratio * 100)}% completado`
-                    : 'Ningun reto esta cerca de cerrarse.'
+                  levelSummary
+                    ? `Para llegar al nivel ${data.character.level + 1}`
+                    : 'Sin lectura disponible'
                 }
               />
             </div>
@@ -391,31 +400,6 @@ export function DashboardPage() {
               ))}
             </div>
           </section>
-
-          {riskSignal || likelyResolution ? (
-            <section className="page-inline-metrics">
-              {riskSignal ? (
-                <article className="panel compact-context-card">
-                  <span className="eyebrow">Riesgo actual</span>
-                  <strong>{riskSignal.title}</strong>
-                  <p className="muted">{riskSignal.description}</p>
-                  <div className="dashboard-decision-notes">
-                    <StatusBadge tone={riskSignal.tone}>{riskSignal.badge}</StatusBadge>
-                  </div>
-                </article>
-              ) : null}
-              {likelyResolution ? (
-                <article className="panel compact-context-card">
-                  <span className="eyebrow">Siguiente cierre probable</span>
-                  <strong>{likelyResolution.title}</strong>
-                  <p className="muted">{likelyResolution.description}</p>
-                  <div className="dashboard-decision-notes">
-                    <StatusBadge tone={likelyResolution.tone}>{likelyResolution.badge}</StatusBadge>
-                  </div>
-                </article>
-              ) : null}
-            </section>
-          ) : null}
 
           <section>
             <div className="dashboard-subsection-header">

@@ -150,7 +150,7 @@ export function NewActivityPage() {
     <>
       <SectionHeader
         title="Registrar actividad"
-        description="Alta principal del MVP: elegir un preset claro, completar los datos base y dejar contexto solo si hace falta."
+        description="Alta principal del MVP: elegir un preset claro, completar lo imprescindible y registrar sin friccion."
         actions={
           <>
             <Link className="primary-button" to="/validations">
@@ -188,9 +188,9 @@ export function NewActivityPage() {
           <MetricCard variant="card" label="Validador probable" value={reviewerLabel} description="Segun el circuito actual del MVP" />
           <MetricCard
             variant="card"
-            label="Formato"
-            value={`${amountValue} ${amountUnit}`}
-            description={`Fecha ${activityDate}`}
+            label="Ruta"
+            value={isFreeSelection ? 'adjust' : 'approve'}
+            description={`${amountValue} ${amountUnit} | ${getIntensityLabel(intensity)}`}
           />
         </div>
       </section>
@@ -199,9 +199,9 @@ export function NewActivityPage() {
         <form className="panel form-panel" onSubmit={handleSubmit}>
           <div className="form-panel-header">
             <div>
-              <span className="eyebrow">Alta de actividad</span>
+              <span className="eyebrow">Formulario</span>
               <h2>{generatedTitle}</h2>
-              <p className="muted">Selecciona el preset, ajusta los datos base y anade contexto solo si aporta algo al cierre.</p>
+              <p className="muted">Elige un preset, completa los datos base y anade contexto solo si ayuda al cierre.</p>
             </div>
             <div className="inline-actions">
               <StatusBadge tone={isFreeSelection ? 'adjusted' : 'approved'}>
@@ -235,7 +235,7 @@ export function NewActivityPage() {
               })}
             </div>
             <p className="muted">
-              Puedes usar estos atajos y luego ajustar intensidad, cantidad y comentario sin salir del flujo.
+              Usa un atajo y despues ajusta intensidad, cantidad o comentario sin salir del flujo.
             </p>
           </section>
 
@@ -331,9 +331,9 @@ export function NewActivityPage() {
         <aside className="panel form-sidebar">
           <div className="form-section-heading">
             <span className="eyebrow">Resumen previo</span>
-            <strong>Como se registrara esta actividad</strong>
+            <strong>Lectura rapida</strong>
           </div>
-          <div className="detail-list">
+          <div className="page-inline-metrics">
             <MetricCard
               variant="card"
               label="Ruta esperada"
@@ -351,15 +351,14 @@ export function NewActivityPage() {
               description={`Intensidad ${getIntensityLabel(intensity)} | ${category}/${type}`}
             />
           </div>
-          <div className="panel form-note">
-            <span className="eyebrow">Guia rapida</span>
+          <div className="form-note">
+            <span className="eyebrow">Despues del alta</span>
             <strong>{isFreeSelection ? 'Actividad libre' : 'Actividad estructurada'}</strong>
             <p className="muted">
               {isFreeSelection
                 ? 'Utiliza esta opcion cuando no exista un preset estructurado que represente bien la actividad.'
                 : 'Mantiene el flujo normal del MVP y deja la propuesta automatica preparada para validacion.'}
             </p>
-            <p className="muted">{validationHint}</p>
             <p className="muted">
               Lo normal despues es entrar en Historial o Personaje para seguir el cierre cuando {reviewerLabel} la valide.
             </p>
