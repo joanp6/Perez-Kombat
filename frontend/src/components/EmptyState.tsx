@@ -13,7 +13,7 @@ export function EmptyState({
     <section className="panel empty-state">
       <strong>{title}</strong>
       {description ? <p className="muted">{description}</p> : null}
-      {children}
+      {children ? <div className="empty-state-actions">{children}</div> : null}
     </section>
   );
 }

@@ -8,7 +8,7 @@ import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { getCharacterFullBody, getCharacterPortrait } from '../features/shared/characterArt';
-import { getRoleLabel } from '../features/shared/uiCopy';
+import { getCounterpartName, getRoleLabel } from '../features/shared/uiCopy';
 import { api } from '../services/api';
 import type { Challenge, ChallengeProgress, Character, RoleKey } from '../types/api';
 import { getStoredUser } from '../utils/auth';
@@ -99,6 +99,7 @@ export function CharacterPage() {
   const characterFullBody = getCharacterFullBody(user?.roleKey);
   const characterPortrait = getCharacterPortrait(user?.roleKey);
   const roleSummary = getRoleSummary(user?.roleKey);
+  const counterpartName = getCounterpartName(user?.roleKey);
 
   useEffect(() => {
     Promise.all([api.character(), api.activeChallenges(), api.challengeProgress()])
@@ -154,12 +155,61 @@ export function CharacterPage() {
   }, [data]);
 
   const statInsights = useMemo(() => (data?.character ? getStatInsights(data.character) : null), [data]);
+  const closestChallenge = useMemo(() => {
+    if (!data) {
+      return null;
+    }
+
+    return data.challenges
+      .map((challenge) => {
+        const progress = data.progress.find((item) => item.challengeId === challenge.id);
+        const progressValue = progress?.progressValue ?? 0;
+        const ratio = challenge.targetValue ? progressValue / challenge.targetValue : 0;
+
+        return {
+          challenge,
+          progress,
+          ratio,
+        };
+      })
+      .filter((item) => item.progress?.status !== 'completed')
+      .sort((left, right) => right.ratio - left.ratio)[0] ?? null;
+  }, [data]);
+  const cosmeticLoadout = useMemo(() => {
+    if (!data) {
+      return [];
+    }
+
+    const bySlot = new Map<string, { slot: string; equipped: string[]; stored: string[] }>();
+
+    data.character.cosmetics.forEach((cosmetic) => {
+      const current = bySlot.get(cosmetic.slot) ?? { slot: cosmetic.slot, equipped: [], stored: [] };
+      if (cosmetic.isEquipped) {
+        current.equipped.push(cosmetic.cosmeticKey);
+      } else {
+        current.stored.push(cosmetic.cosmeticKey);
+      }
+      bySlot.set(cosmetic.slot, current);
+    });
+
+    return [...bySlot.values()].sort((left, right) => left.slot.localeCompare(right.slot));
+  }, [data]);
 
   return (
     <>
       <SectionHeader
         title="Personaje"
         description="Hoja del Titan actual: progreso, atributos, ritmo de mejora y retos que empujan la siguiente subida."
+        actions={
+          <>
+            <Link className="primary-button" to="/activities/new">
+              Registrar hazana
+            </Link>
+            <Link className="ghost-button" to="/history">
+              Abrir historial
+            </Link>
+          </>
+        }
       />
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       {loading ? <LoadingState label="Cargando personaje..." /> : null}
@@ -181,16 +231,17 @@ export function CharacterPage() {
                   <p className="muted">
                     {user?.displayName ?? 'Jugador'} | {getRoleLabel(user?.roleKey)} | etapa {data.character.avatarStage}
                   </p>
-                  <div className="inline-actions">
-                    <StatusBadge tone="approved">Nivel {data.character.level}</StatusBadge>
-                    <StatusBadge tone={challengeSummary.closeToComplete ? 'pending' : 'completed'}>
-                      {challengeSummary.closeToComplete
-                        ? `${challengeSummary.closeToComplete} retos calientes`
-                        : 'ritmo estable'}
-                    </StatusBadge>
-                  </div>
+                <div className="inline-actions">
+                  <StatusBadge tone="approved">Nivel {data.character.level}</StatusBadge>
+                  <StatusBadge tone={challengeSummary.closeToComplete ? 'pending' : 'completed'}>
+                    {challengeSummary.closeToComplete
+                      ? `${challengeSummary.closeToComplete} retos calientes`
+                      : 'ritmo estable'}
+                  </StatusBadge>
+                  <StatusBadge tone="adjusted">loop con {counterpartName}</StatusBadge>
                 </div>
               </div>
+            </div>
 
               {levelSummary ? (
                 <div className="dashboard-progress-block">
@@ -246,6 +297,16 @@ export function CharacterPage() {
             />
             <MetricCard
               variant="card"
+              label="Reto prioritario"
+              value={closestChallenge?.challenge.title ?? 'Sin urgencia'}
+              description={
+                closestChallenge
+                  ? `${Math.round(closestChallenge.ratio * 100)}% completado | bonus ${closestChallenge.challenge.bonusStatType}`
+                  : 'No hay un reto especialmente caliente ahora mismo'
+              }
+            />
+            <MetricCard
+              variant="card"
               label="Atributo dominante"
               value={statInsights?.strongest.label ?? 'Sin datos'}
               description={statInsights ? `${statInsights.strongest.value} puntos actuales` : 'Sin lectura disponible'}
@@ -268,7 +329,7 @@ export function CharacterPage() {
             <div className="dashboard-section-header">
               <div>
                 <h2>Progreso visual</h2>
-                <p className="muted">Etapa actual del avatar y lectura rapida de cosmeticos ya desbloqueados.</p>
+                <p className="muted">Etapa actual del avatar, siguiente hito visible y lectura de carga visual del personaje.</p>
               </div>
               <StatusBadge tone="completed">Etapa {data.character.avatarStage}</StatusBadge>
             </div>
@@ -291,13 +352,43 @@ export function CharacterPage() {
                 value={data.character.cosmetics.length}
                 description={data.character.cosmetics.length ? 'Desbloqueos visibles del personaje' : 'Todavia no hay cosmeticos activos'}
               />
+              <MetricCard
+                variant="card"
+                label="Palanca recomendada"
+                value={closestChallenge?.challenge.bonusStatType ?? statInsights?.weakest.label ?? 'Sin foco'}
+                description={
+                  closestChallenge
+                    ? `El reto "${closestChallenge.challenge.title}" esta mas cerca de cerrarse.`
+                    : statInsights
+                      ? `Tu margen mayor ahora mismo esta en ${statInsights.weakest.label.toLowerCase()}.`
+                      : 'Sin lectura disponible'
+                }
+              />
             </div>
-            <div className="character-cosmetic-list">
-              {data.character.cosmetics.length ? (
-                data.character.cosmetics.map((cosmetic) => (
-                  <StatusBadge key={cosmetic.cosmeticKey} tone={cosmetic.isEquipped ? 'approved' : 'neutral'}>
-                    {cosmetic.slot}: {cosmetic.cosmeticKey}
-                  </StatusBadge>
+            <div className="character-loadout-grid">
+              {cosmeticLoadout.length ? (
+                cosmeticLoadout.map((slot) => (
+                  <article className="panel character-loadout-card" key={slot.slot}>
+                    <span className="eyebrow">Slot {slot.slot}</span>
+                    <strong>{slot.equipped[0] ?? 'Sin equipar'}</strong>
+                    <p className="muted">
+                      {slot.stored.length
+                        ? `${slot.stored.length} variantes adicionales en inventario`
+                        : 'No hay variantes adicionales guardadas'}
+                    </p>
+                    <div className="character-cosmetic-list">
+                      {slot.equipped.map((cosmeticKey) => (
+                        <StatusBadge key={`${slot.slot}-${cosmeticKey}`} tone="approved">
+                          equipado: {cosmeticKey}
+                        </StatusBadge>
+                      ))}
+                      {slot.stored.map((cosmeticKey) => (
+                        <StatusBadge key={`${slot.slot}-${cosmeticKey}`} tone="neutral">
+                          guardado: {cosmeticKey}
+                        </StatusBadge>
+                      ))}
+                    </div>
+                  </article>
                 ))
               ) : (
                 <span className="muted">Todavia no hay cosmeticos desbloqueados para mostrar.</span>
@@ -354,6 +445,16 @@ export function CharacterPage() {
                   label="Retos completados"
                   value={challengeSummary.completed}
                   description="Objetivos ya cerrados en este ciclo"
+                />
+                <MetricCard
+                  variant="card"
+                  label="Reto mas caliente"
+                  value={closestChallenge?.challenge.title ?? 'Sin foco inmediato'}
+                  description={
+                    closestChallenge
+                      ? `${Math.round(closestChallenge.ratio * 100)}% completado | bonus ${closestChallenge.challenge.bonusStatXp} XP`
+                      : 'No hay ningun reto a punto de cerrarse'
+                  }
                 />
                 <MetricCard
                   variant="card"

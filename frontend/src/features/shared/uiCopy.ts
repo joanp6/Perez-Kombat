@@ -26,6 +26,30 @@ export function getRoleBadgeLabel(roleKey?: RoleKey | null) {
   }
 }
 
+export function getCounterpartName(roleKey?: RoleKey | null) {
+  switch (roleKey) {
+    case 'small':
+      return 'Joan';
+    case 'middle':
+      return 'Josep';
+    default:
+      return 'otro validador';
+  }
+}
+
+export function getRoleLoopSummary(roleKey?: RoleKey | null) {
+  switch (roleKey) {
+    case 'small':
+      return 'Josep registra, Joan valida y el progreso vuelve a la arena.';
+    case 'middle':
+      return 'Joan registra, Josep valida y el progreso vuelve a la arena.';
+    case 'big':
+      return 'Kevin queda disponible, pero el foco actual de la app esta en Josep y Joan.';
+    default:
+      return 'El MVP gira alrededor del circuito registrar -> validar -> progresar.';
+  }
+}
+
 export function getIntensityLabel(intensity: Intensity) {
   switch (intensity) {
     case 'low':

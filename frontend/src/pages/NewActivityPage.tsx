@@ -1,9 +1,10 @@
 import { FormEvent, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FeedbackBanner } from '../components/FeedbackBanner';
 import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
-import { getIntensityLabel } from '../features/shared/uiCopy';
+import { getCounterpartName, getIntensityLabel } from '../features/shared/uiCopy';
 import { api } from '../services/api';
 import type { Intensity, RoleKey } from '../types/api';
 import { getStoredUser } from '../utils/auth';
@@ -62,6 +63,26 @@ function getSuggestedPresets(roleKey?: RoleKey | null) {
     .filter((preset): preset is (typeof presets)[number] => Boolean(preset));
 }
 
+function getReviewerLabel(roleKey?: RoleKey | null) {
+  return getCounterpartName(roleKey);
+}
+
+function getPresetFitMessage(roleKey: RoleKey | undefined, category: string, isFreeSelection: boolean) {
+  if (isFreeSelection) {
+    return 'Usa libre solo cuando el preset estructurado no represente bien lo que has hecho. Entrara por adjust.';
+  }
+
+  if (roleKey === 'small' && (category === 'cardio' || category === 'habit')) {
+    return 'Encaja muy bien con el circuito rapido de Josep: registro claro, validacion rapida y progreso visible.';
+  }
+
+  if (roleKey === 'middle' && (category === 'study' || category === 'cardio')) {
+    return 'Encaja muy bien con el circuito de Joan: actividad facil de leer y de validar por Josep.';
+  }
+
+  return 'El preset es valido para el MVP. Si el contexto no cabe bien aqui, mejor usa libre con una descripcion clara.';
+}
+
 export function NewActivityPage() {
   const [category, setCategory] = useState('cardio');
   const [type, setType] = useState('bici');
@@ -79,6 +100,8 @@ export function NewActivityPage() {
   const isFreeSelection = category === 'free';
   const validationHint = getValidationHint(user?.roleKey);
   const suggestedPresets = useMemo(() => getSuggestedPresets(user?.roleKey), [user?.roleKey]);
+  const reviewerLabel = getReviewerLabel(user?.roleKey);
+  const presetFitMessage = getPresetFitMessage(user?.roleKey, category, isFreeSelection);
 
   function syncPreset(nextCategory: string, nextType: string) {
     const found = presets.find((preset) => preset.category === nextCategory && preset.type === nextType);
@@ -128,6 +151,16 @@ export function NewActivityPage() {
       <SectionHeader
         title="Registrar actividad"
         description="Formulario principal para crear actividades del MVP sin tocar el contrato real del backend."
+        actions={
+          <>
+            <Link className="primary-button" to="/validations">
+              Ver validaciones
+            </Link>
+            <Link className="ghost-button" to="/history">
+              Ver historial
+            </Link>
+          </>
+        }
       />
       {createdMessage ? <FeedbackBanner tone="success">{createdMessage}</FeedbackBanner> : null}
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
@@ -147,6 +180,28 @@ export function NewActivityPage() {
         />
         <MetricCard variant="card" label="Titulo generado" value={generatedTitle} description={`${amountValue} ${amountUnit} | intensidad ${getIntensityLabel(intensity)}`} />
         <MetricCard variant="card" label="Fecha seleccionada" value={activityDate} description={`Preset activo ${category}/${type}`} />
+      </section>
+
+      <section className="form-flow-preview">
+        <article className="panel form-flow-card">
+          <span className="eyebrow">Paso 1</span>
+          <strong>Tu registras</strong>
+          <p className="muted">{generatedTitle} entrara en el backend con fecha {activityDate} e intensidad {getIntensityLabel(intensity).toLowerCase()}.</p>
+        </article>
+        <article className="panel form-flow-card">
+          <span className="eyebrow">Paso 2</span>
+          <strong>{reviewerLabel} suele validar</strong>
+          <p className="muted">
+            {isFreeSelection
+              ? `${reviewerLabel} la vera como libre y necesitara ajustar XP manualmente.`
+              : `${reviewerLabel} la vera con propuesta automatica lista para approve.`}
+          </p>
+        </article>
+        <article className="panel form-flow-card">
+          <span className="eyebrow">Paso 3</span>
+          <strong>Confirma el impacto</strong>
+          <p className="muted">Despues del cierre, revisa Personaje, Historial y Ranking para ver el progreso aplicado.</p>
+        </article>
       </section>
 
       <div className="grid two-columns form-shell">
@@ -227,6 +282,10 @@ export function NewActivityPage() {
                 </select>
                 <span className="field-hint">La intensidad forma parte del payload canonico aunque el MVP no cambie reglas por ella.</span>
               </label>
+            </div>
+            <div className="panel form-inline-note">
+              <span className="eyebrow">Lectura rapida del preset</span>
+              <strong>{presetFitMessage}</strong>
             </div>
           </section>
 
@@ -316,6 +375,9 @@ export function NewActivityPage() {
                 : 'Mantiene el flujo normal del MVP y deja la propuesta automatica preparada para validacion.'}
             </p>
             <p className="muted">{validationHint}</p>
+            <p className="muted">
+              Lo normal despues es entrar en Historial o Personaje para seguir el cierre cuando {reviewerLabel} la valide.
+            </p>
           </div>
         </aside>
       </div>

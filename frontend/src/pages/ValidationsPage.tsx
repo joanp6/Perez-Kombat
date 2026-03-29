@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState';
 import { FeedbackBanner } from '../components/FeedbackBanner';
 import { LoadingState } from '../components/LoadingState';
 import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
-import { getActivityStatusLabel, getIntensityLabel } from '../features/shared/uiCopy';
+import { getActivityStatusLabel, getCounterpartName, getIntensityLabel } from '../features/shared/uiCopy';
 import { api } from '../services/api';
-import type { Activity, AdjustActivityPayload, RoleKey } from '../types/api';
+import type { Activity, AdjustActivityPayload, Intensity, RoleKey } from '../types/api';
 import { getStoredUser } from '../utils/auth';
 
 function initialAdjust(activity: Activity): AdjustActivityPayload {
@@ -70,10 +71,12 @@ export function ValidationsPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyActivityId, setBusyActivityId] = useState<number | null>(null);
-  const [typeFilter, setTypeFilter] = useState<'all' | 'structured' | 'free'>('all');
+  const [routeFilter, setRouteFilter] = useState<'all' | 'approve' | 'adjust'>('all');
+  const [intensityFilter, setIntensityFilter] = useState<'all' | Intensity>('all');
   const [authorFilter, setAuthorFilter] = useState<string>('all');
   const viewer = getStoredUser();
   const viewerLoop = getViewerLoop(viewer?.roleKey);
+  const counterpartName = getCounterpartName(viewer?.roleKey);
 
   const baseSummary = useMemo(() => {
     const freeItems = items.filter((activity) => activity.isFreeActivity).length;
@@ -81,7 +84,10 @@ export function ValidationsPage() {
       total: items.length,
       freeItems,
       structuredItems: items.length - freeItems,
-      authors: new Set(items.map((activity) => activity.authorDisplayName)).size
+      authors: new Set(items.map((activity) => activity.authorDisplayName)).size,
+      highIntensity: items.filter((activity) => activity.intensity === 'high').length,
+      mediumIntensity: items.filter((activity) => activity.intensity === 'medium').length,
+      lowIntensity: items.filter((activity) => activity.intensity === 'low').length,
     };
   }, [items]);
 
@@ -92,11 +98,15 @@ export function ValidationsPage() {
 
   const filteredItems = useMemo(() => {
     return items.filter((activity) => {
-      if (typeFilter === 'structured' && activity.isFreeActivity) {
+      if (routeFilter === 'approve' && activity.isFreeActivity) {
         return false;
       }
 
-      if (typeFilter === 'free' && !activity.isFreeActivity) {
+      if (routeFilter === 'adjust' && !activity.isFreeActivity) {
+        return false;
+      }
+
+      if (intensityFilter !== 'all' && activity.intensity !== intensityFilter) {
         return false;
       }
 
@@ -106,7 +116,7 @@ export function ValidationsPage() {
 
       return true;
     });
-  }, [authorFilter, items, typeFilter]);
+  }, [authorFilter, intensityFilter, items, routeFilter]);
 
   const summary = useMemo(() => {
     const freeItems = filteredItems.filter((activity) => activity.isFreeActivity).length;
@@ -114,9 +124,47 @@ export function ValidationsPage() {
       total: filteredItems.length,
       freeItems,
       structuredItems: filteredItems.length - freeItems,
-      authors: new Set(filteredItems.map((activity) => activity.authorDisplayName)).size
+      authors: new Set(filteredItems.map((activity) => activity.authorDisplayName)).size,
+      highIntensity: filteredItems.filter((activity) => activity.intensity === 'high').length,
+      manualImpact: filteredItems.reduce(
+        (total, activity) => total + getAdjustmentTotal(adjustments[activity.id] ?? initialAdjust(activity)),
+        0
+      ),
     };
-  }, [filteredItems]);
+  }, [adjustments, filteredItems]);
+  const queueSignal = useMemo(() => {
+    if (!filteredItems.length) {
+      return null;
+    }
+
+    const first = filteredItems[0];
+    const freeItems = filteredItems.filter((activity) => activity.isFreeActivity).length;
+
+    if (freeItems > 0) {
+      return {
+        title: 'Trabajo manual abierto',
+        description: `${freeItems} actividades libres requieren repartir XP final y comentario antes de cerrar la cola.`,
+        badge: 'prioriza ajuste',
+        tone: 'adjusted' as const,
+      };
+    }
+
+    if (summary.highIntensity > 0) {
+      return {
+        title: 'Hay intensidad alta en cola',
+        description: `${summary.highIntensity} actividades vienen marcadas como alta intensidad. Conviene revisarlas con criterio antes de aprobar.`,
+        badge: 'mirar de cerca',
+        tone: 'pending' as const,
+      };
+    }
+
+    return {
+      title: 'Cola clara para aprobar',
+      description: `La siguiente actividad visible es "${first.title}" y no pide ajuste manual.`,
+      badge: 'flujo rapido',
+      tone: 'completed' as const,
+    };
+  }, [filteredItems, summary.highIntensity]);
 
   const groups = useMemo(() => {
     const grouped = new Map<string, Activity[]>();
@@ -205,6 +253,16 @@ export function ValidationsPage() {
       <SectionHeader
         title="Validaciones"
         description="Cola de cierre del MVP: aprobar estructuradas, ajustar libres y rechazar cuando no haya evidencia suficiente."
+        actions={
+          <>
+            <Link className="primary-button" to="/history">
+              Ver historial
+            </Link>
+            <Link className="ghost-button" to="/character">
+              Ver personaje
+            </Link>
+          </>
+        }
       />
       {feedback ? <FeedbackBanner tone="success">{feedback}</FeedbackBanner> : null}
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
@@ -214,29 +272,59 @@ export function ValidationsPage() {
           <div>
             <span className="eyebrow">Vista de trabajo</span>
             <strong>Filtra la cola sin tocar el backend</strong>
-            <p className="muted">Puedes quedarte solo con libres, estructuradas o con un autor concreto.</p>
+            <p className="muted">Puedes quedarte por ruta de cierre, intensidad o autor para resolver mas rapido.</p>
           </div>
           <div className="validation-filter-row">
             <button
-              className={`filter-chip${typeFilter === 'all' ? ' active' : ''}`}
+              className={`filter-chip${routeFilter === 'all' ? ' active' : ''}`}
               type="button"
-              onClick={() => setTypeFilter('all')}
+              onClick={() => setRouteFilter('all')}
             >
               Todo ({baseSummary.total})
             </button>
             <button
-              className={`filter-chip${typeFilter === 'structured' ? ' active' : ''}`}
+              className={`filter-chip${routeFilter === 'approve' ? ' active' : ''}`}
               type="button"
-              onClick={() => setTypeFilter('structured')}
+              onClick={() => setRouteFilter('approve')}
             >
-              Estructuradas ({baseSummary.structuredItems})
+              Ruta approve ({baseSummary.structuredItems})
             </button>
             <button
-              className={`filter-chip${typeFilter === 'free' ? ' active' : ''}`}
+              className={`filter-chip${routeFilter === 'adjust' ? ' active' : ''}`}
               type="button"
-              onClick={() => setTypeFilter('free')}
+              onClick={() => setRouteFilter('adjust')}
             >
-              Libres ({baseSummary.freeItems})
+              Ruta adjust ({baseSummary.freeItems})
+            </button>
+          </div>
+          <div className="validation-filter-row">
+            <button
+              className={`filter-chip${intensityFilter === 'all' ? ' active' : ''}`}
+              type="button"
+              onClick={() => setIntensityFilter('all')}
+            >
+              Intensidad total
+            </button>
+            <button
+              className={`filter-chip${intensityFilter === 'high' ? ' active' : ''}`}
+              type="button"
+              onClick={() => setIntensityFilter('high')}
+            >
+              Alta ({baseSummary.highIntensity})
+            </button>
+            <button
+              className={`filter-chip${intensityFilter === 'medium' ? ' active' : ''}`}
+              type="button"
+              onClick={() => setIntensityFilter('medium')}
+            >
+              Media ({baseSummary.mediumIntensity})
+            </button>
+            <button
+              className={`filter-chip${intensityFilter === 'low' ? ' active' : ''}`}
+              type="button"
+              onClick={() => setIntensityFilter('low')}
+            >
+              Baja ({baseSummary.lowIntensity})
             </button>
           </div>
           <div className="validation-filter-row">
@@ -266,6 +354,8 @@ export function ValidationsPage() {
           <MetricCard variant="card" label="Autores visibles" value={summary.authors} description="Autores tras aplicar filtros" />
           <MetricCard variant="card" label="Libres" value={summary.freeItems} description="Requieren ajuste manual" />
           <MetricCard variant="card" label="Estructuradas" value={summary.structuredItems} description="Pueden aprobarse con propuesta" />
+          <MetricCard variant="card" label="Alta intensidad" value={summary.highIntensity} description="Pendientes visibles marcados como alta intensidad" />
+          <MetricCard variant="card" label="Impacto editable" value={`${summary.manualImpact} XP`} description="Suma visible del impacto potencial tras filtros" />
         </section>
       ) : null}
 
@@ -276,14 +366,65 @@ export function ValidationsPage() {
           title={items.length === 0 ? 'No hay actividades pendientes.' : 'No hay resultados con estos filtros.'}
           description={
             items.length === 0
-              ? 'Cuando otro usuario registre una actividad que puedas validar, aparecera aqui.'
+              ? `Cuando ${counterpartName} registre una actividad que puedas validar, aparecera aqui.`
               : 'Prueba a limpiar los filtros para volver a ver toda la cola.'
           }
-        />
+        >
+          {items.length === 0 ? (
+            <>
+              <Link className="primary-button" to="/activities/new">
+                Registrar hazana
+              </Link>
+              <Link className="ghost-button" to="/history">
+                Revisar cierres
+              </Link>
+            </>
+          ) : null}
+        </EmptyState>
       ) : null}
 
       {!loading && filteredItems.length > 0 ? (
         <div className="validation-groups">
+          {queueSignal ? (
+            <section className="validation-operations-grid">
+              <article className="panel validation-operation-card">
+                <span className="eyebrow">Haz esto ahora</span>
+                <h2>{filteredItems[0].title}</h2>
+                <p className="muted">
+                  {filteredItems[0].authorDisplayName} tiene la primera actividad visible tras aplicar filtros.
+                </p>
+                <div className="record-card-badges">
+                  <StatusBadge tone={filteredItems[0].isFreeActivity ? 'adjusted' : 'approved'}>
+                    {filteredItems[0].isFreeActivity ? 'ajuste' : 'approve'}
+                  </StatusBadge>
+                  <StatusBadge tone="pending">{getIntensityLabel(filteredItems[0].intensity)}</StatusBadge>
+                </div>
+              </article>
+              <article className="panel validation-operation-card">
+                <span className="eyebrow">Riesgo actual</span>
+                <h2>{queueSignal.title}</h2>
+                <p className="muted">{queueSignal.description}</p>
+                <div className="record-card-badges">
+                  <StatusBadge tone={queueSignal.tone}>{queueSignal.badge}</StatusBadge>
+                </div>
+              </article>
+              <article className="panel validation-operation-card">
+                <span className="eyebrow">Ruta dominante</span>
+                <h2>{summary.freeItems > summary.structuredItems ? 'Predomina adjust' : 'Predomina approve'}</h2>
+                <p className="muted">
+                  {summary.freeItems > summary.structuredItems
+                    ? `La vista actual tiene mas libres (${summary.freeItems}) que estructuradas (${summary.structuredItems}).`
+                    : `La vista actual tiene mas estructuradas (${summary.structuredItems}) que libres (${summary.freeItems}).`}
+                </p>
+                <div className="record-card-badges">
+                  <StatusBadge tone={summary.freeItems > summary.structuredItems ? 'adjusted' : 'approved'}>
+                    {summary.freeItems > summary.structuredItems ? 'mas ajuste' : 'mas approve'}
+                  </StatusBadge>
+                </div>
+              </article>
+            </section>
+          ) : null}
+
           {groups.map((group) => (
             <section className="panel validation-group" key={group.authorDisplayName}>
               <div className="validation-group-header">

@@ -7,8 +7,9 @@ import { LoadingState } from '../components/LoadingState';
 import { MetricCard } from '../components/MetricCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
+import { WorkflowGuide } from '../components/WorkflowGuide';
 import { getCharacterFullBody } from '../features/shared/characterArt';
-import { getActivityStatusLabel, getRoleLabel } from '../features/shared/uiCopy';
+import { getActivityStatusLabel, getCounterpartName, getRoleLabel, getRoleLoopSummary } from '../features/shared/uiCopy';
 import { api } from '../services/api';
 import type { Activity, Challenge, ChallengeProgress, Character } from '../types/api';
 import { getStoredUser } from '../utils/auth';
@@ -41,10 +42,10 @@ function StatBar({ label, value, variant }: StatBarProps) {
   const pct = Math.min(100, Math.round((value / STAT_MAX) * 100));
 
   return (
-    <div className="metric-card-card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+    <div className="metric-card-card dashboard-stat-card">
+      <div className="dashboard-stat-card-header">
         <span className="eyebrow">{label}</span>
-        <strong style={{ fontFamily: "'Cinzel', Georgia, serif", color: '#f0a820', fontSize: '1.4rem' }}>{value}</strong>
+        <strong className="dashboard-stat-card-value">{value}</strong>
       </div>
       <div className="stat-bar-track">
         <div className={`stat-bar-fill ${variant}`} style={{ width: `${pct}%` }} />
@@ -57,14 +58,15 @@ export function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showGuide, setShowGuide] = useState(false);
   const user = getStoredUser();
   const characterFullBody = getCharacterFullBody(user?.roleKey);
-  const roleSummary =
-    user?.roleKey === 'small'
-      ? 'Como Josep, tu mejor ritmo es registrar, revisar retos y mantener viva la cola de Joan.'
-      : user?.roleKey === 'middle'
-        ? 'Como Joan, tu mejor ritmo es registrar, revisar retos y mantener viva la cola de Josep.'
-        : 'La arena resume el estado actual del personaje y su progreso reciente.';
+  const counterpartName = getCounterpartName(user?.roleKey);
+  const roleSummary = getRoleLoopSummary(user?.roleKey);
+
+  useEffect(() => {
+    setShowGuide(window.localStorage.getItem('pk-hide-workflow-guide') !== 'true');
+  }, []);
 
   useEffect(() => {
     Promise.all([
@@ -139,6 +141,10 @@ export function DashboardPage() {
       .filter((item) => item.progress?.status !== 'completed')
       .sort((left, right) => right.ratio - left.ratio)[0] ?? null;
   }, [data]);
+  const ownPendingActivity = useMemo(
+    () => data?.recentActivities.find((activity) => activity.status === 'pending') ?? null,
+    [data]
+  );
 
   const nextAction = useMemo(() => {
     if (!data) {
@@ -179,16 +185,119 @@ export function DashboardPage() {
       to: '/activities/new',
     };
   }, [challengeSummary.closeToComplete, data, hottestChallenge]);
+  const riskSignal = useMemo(() => {
+    if (!data) {
+      return null;
+    }
+
+    if (data.pendingItems.length >= 3) {
+      return {
+        title: 'Riesgo actual: cola cargada',
+        description: `Hay ${data.pendingItems.length} cierres esperando. Si se acumulan, el loop entre Josep y Joan pierde ritmo.`,
+        badge: 'atender hoy',
+        tone: 'pending' as const,
+        ctaLabel: 'Vaciar cola',
+        to: '/validations',
+      };
+    }
+
+    if (ownPendingActivity) {
+      return {
+        title: 'Riesgo actual: progreso bloqueado',
+        description: `"${ownPendingActivity.title}" sigue pendiente. Hasta que se cierre, no veras ese avance consolidado en historial ni ranking.`,
+        badge: 'esperando cierre',
+        tone: 'adjusted' as const,
+        ctaLabel: 'Seguir historial',
+        to: '/history',
+      };
+    }
+
+    if (!data.recentActivities.length) {
+      return {
+        title: 'Riesgo actual: ritmo frio',
+        description: 'No hay actividad reciente visible. Una hazana nueva volvera a poner en marcha el circuito de progreso.',
+        badge: 'reactivar loop',
+        tone: 'pending' as const,
+        ctaLabel: 'Registrar actividad',
+        to: '/activities/new',
+      };
+    }
+
+    return {
+      title: 'Riesgo actual: controlado',
+      description: 'No hay bloqueos inmediatos. Puedes mantener el impulso con una actividad nueva o un reto casi resuelto.',
+      badge: 'sin atascos',
+      tone: 'completed' as const,
+      ctaLabel: 'Ver personaje',
+      to: '/character',
+    };
+  }, [data, ownPendingActivity]);
+  const likelyResolution = useMemo(() => {
+    if (!data) {
+      return null;
+    }
+
+    if (data.pendingItems[0]) {
+      return {
+        title: data.pendingItems[0].title,
+        description: `Lo mas probable ahora es que cierres la actividad de ${data.pendingItems[0].authorDisplayName} desde Validaciones.`,
+        badge: 'tu juicio decide',
+        tone: data.pendingItems[0].isFreeActivity ? ('adjusted' as const) : ('approved' as const),
+        ctaLabel: 'Resolver ahora',
+        to: '/validations',
+      };
+    }
+
+    if (ownPendingActivity) {
+      const counterpart = user?.roleKey === 'small' ? 'Joan' : user?.roleKey === 'middle' ? 'Josep' : 'otro validador';
+      return {
+        title: ownPendingActivity.title,
+        description: `Tu siguiente cierre probable es que ${counterpart} revise esta actividad y la consolide en el flujo.`,
+        badge: 'pendiente externo',
+        tone: 'pending' as const,
+        ctaLabel: 'Ver historial',
+        to: '/history',
+      };
+    }
+
+    return {
+      title: 'Sin cierre inmediato',
+      description: 'Si registras una actividad o aparece una nueva validacion, este bloque se actualizara con el siguiente paso esperable.',
+      badge: 'esperando movimiento',
+      tone: 'completed' as const,
+      ctaLabel: 'Abrir registro',
+      to: '/activities/new',
+    };
+  }, [data, ownPendingActivity, user?.roleKey]);
 
   return (
     <>
       <SectionHeader
         title="Arena"
         description="Tu estado actual en la batalla. Registra hazanas, valida a tus rivales y sube en el ranking."
+        actions={
+          <>
+            <Link className="primary-button" to="/activities/new">
+              Registrar hazana
+            </Link>
+            <Link className="ghost-button" to="/validations">
+              Ir a validaciones
+            </Link>
+          </>
+        }
       />
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       {!loading && !error ? <FeedbackBanner tone="info">{roleSummary}</FeedbackBanner> : null}
       {loading ? <LoadingState label="Cargando arena..." /> : null}
+      {!loading && !error && showGuide ? (
+        <WorkflowGuide
+          roleKey={user?.roleKey}
+          onDismiss={() => {
+            window.localStorage.setItem('pk-hide-workflow-guide', 'true');
+            setShowGuide(false);
+          }}
+        />
+      ) : null}
 
       {!loading && !error && data ? (
         <>
@@ -211,6 +320,9 @@ export function DashboardPage() {
                   <StatusBadge tone={data.pendingItems.length ? 'pending' : 'completed'}>
                     {data.pendingItems.length ? `${data.pendingItems.length} pendientes` : 'cola al dia'}
                   </StatusBadge>
+                  {user?.roleKey === 'small' || user?.roleKey === 'middle' ? (
+                    <StatusBadge tone="adjusted">circuito con {counterpartName}</StatusBadge>
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -265,7 +377,7 @@ export function DashboardPage() {
           {nextAction ? (
             <section className="dashboard-decision-grid">
               <article className="panel dashboard-decision-card">
-                <span className="eyebrow">Siguiente paso</span>
+                <span className="eyebrow">Haz esto ahora</span>
                 <h2>{nextAction.title}</h2>
                 <p className="muted">{nextAction.description}</p>
                 <div className="dashboard-decision-footer">
@@ -275,35 +387,33 @@ export function DashboardPage() {
                 </div>
               </article>
 
-              <article className="panel dashboard-decision-card">
-                <span className="eyebrow">Reto prioritario</span>
-                <h2>{hottestChallenge?.challenge.title ?? 'Sin urgencias ahora mismo'}</h2>
-                <p className="muted">
-                  {hottestChallenge
-                    ? `${Math.round(hottestChallenge.ratio * 100)}% completado. Una actividad mas puede acercarte al cierre.`
-                    : 'No hay ningun reto especialmente caliente en este momento.'}
-                </p>
-                <div className="dashboard-decision-footer">
-                  <StatusBadge tone={hottestChallenge ? 'pending' : 'completed'}>
-                    {hottestChallenge ? 'merece foco' : 'ritmo estable'}
-                  </StatusBadge>
-                </div>
-              </article>
+              {riskSignal ? (
+                <article className="panel dashboard-decision-card">
+                  <span className="eyebrow">Riesgo actual</span>
+                  <h2>{riskSignal.title}</h2>
+                  <p className="muted">{riskSignal.description}</p>
+                  <div className="dashboard-decision-footer">
+                    <StatusBadge tone={riskSignal.tone}>{riskSignal.badge}</StatusBadge>
+                    <Link className="ghost-button" to={riskSignal.to}>
+                      {riskSignal.ctaLabel}
+                    </Link>
+                  </div>
+                </article>
+              ) : null}
 
-              <article className="panel dashboard-decision-card">
-                <span className="eyebrow">Ultimo registro</span>
-                <h2>{data.recentActivities[0]?.title ?? 'Sin actividad reciente'}</h2>
-                <p className="muted">
-                  {data.recentActivities[0]
-                    ? `${getActivityStatusLabel(data.recentActivities[0].status)} | ${data.recentActivities[0].activityDate}`
-                    : 'Cuando registres una actividad, aparecera aqui como referencia rapida.'}
-                </p>
-                <div className="dashboard-decision-footer">
-                  <Link className="ghost-button" to="/history">
-                    Abrir historial
-                  </Link>
-                </div>
-              </article>
+              {likelyResolution ? (
+                <article className="panel dashboard-decision-card">
+                  <span className="eyebrow">Siguiente cierre probable</span>
+                  <h2>{likelyResolution.title}</h2>
+                  <p className="muted">{likelyResolution.description}</p>
+                  <div className="dashboard-decision-footer">
+                    <StatusBadge tone={likelyResolution.tone}>{likelyResolution.badge}</StatusBadge>
+                    <Link className="ghost-button" to={likelyResolution.to}>
+                      {likelyResolution.ctaLabel}
+                    </Link>
+                  </div>
+                </article>
+              ) : null}
             </section>
           ) : null}
 
@@ -329,8 +439,8 @@ export function DashboardPage() {
           </section>
 
           <section>
-            <div style={{ marginBottom: '12px' }}>
-              <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Atributos del Titan</h2>
+            <div className="dashboard-subsection-header">
+              <h2>Atributos del Titan</h2>
             </div>
             <div className="grid stats">
               <StatBar label="Fisico" value={data.character.physicalStat} variant="physical" />

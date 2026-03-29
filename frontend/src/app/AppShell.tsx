@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
-import { getRoleBadgeLabel, getRoleLabel } from '../features/shared/uiCopy';
+import { getRoleBadgeLabel, getRoleLabel, getRoleLoopSummary } from '../features/shared/uiCopy';
 import { clearSession, getStoredUser } from '../utils/auth';
 
 const navItems = [
@@ -26,6 +26,9 @@ export function AppShell() {
 
   return (
     <div className="layout">
+      <a className="skip-link" href="#app-main">
+        Saltar al contenido
+      </a>
       <aside className="sidebar">
         <div className="sidebar-top">
           <Link className="brand brand-block" to="/">
@@ -38,13 +41,14 @@ export function AppShell() {
               <span className="eyebrow">Luchador activo</span>
               <strong className="shell-user-name">{user?.displayName ?? 'Invitado'}</strong>
               <span className="shell-user-role">{getRoleLabel(user?.roleKey)}</span>
+              <span className="muted shell-user-loop">{getRoleLoopSummary(user?.roleKey)}</span>
             </div>
             <StatusBadge tone={roleTone}>{getRoleBadgeLabel(user?.roleKey)}</StatusBadge>
           </div>
         </div>
         <div className="sidebar-nav">
           <span className="eyebrow">Menu</span>
-          <nav className="shell-nav-list">
+          <nav aria-label="Navegacion principal" className="shell-nav-list">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -68,6 +72,7 @@ export function AppShell() {
             <p className="muted">reset-demo.bat para volver al estado inicial.</p>
           </div>
           <button
+            aria-label="Cerrar sesion y volver al login"
             className="ghost-button sidebar-logout"
             onClick={() => {
               clearSession();
@@ -78,7 +83,7 @@ export function AppShell() {
           </button>
         </div>
       </aside>
-      <main className="content">
+      <main className="content" id="app-main" tabIndex={-1}>
         <div className="content-shell">
           <Outlet />
         </div>
