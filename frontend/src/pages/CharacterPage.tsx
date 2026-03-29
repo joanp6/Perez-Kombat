@@ -282,37 +282,6 @@ export function CharacterPage() {
             ) : null}
           </section>
 
-          <section className="page-summary-grid">
-            <MetricCard
-              variant="card"
-              label="XP total"
-              value={data.character.totalXp}
-              description={`Siguiente hito: ${levelSummary?.nextLevelXp ?? 100} XP`}
-            />
-            <MetricCard
-              variant="card"
-              label="Reto prioritario"
-              value={closestChallenge?.challenge.title ?? 'Sin urgencia'}
-              description={
-                closestChallenge
-                  ? `${Math.round(closestChallenge.ratio * 100)}% completado | bonus ${closestChallenge.challenge.bonusStatType}`
-                  : 'No hay un reto especialmente caliente ahora mismo'
-              }
-            />
-            <MetricCard
-              variant="card"
-              label="Atributo dominante"
-              value={statInsights?.strongest.label ?? 'Sin datos'}
-              description={statInsights ? `${statInsights.strongest.value} puntos actuales` : 'Sin lectura disponible'}
-            />
-            <MetricCard
-              variant="card"
-              label="A vigilar"
-              value={statInsights?.weakest.label ?? 'Sin datos'}
-              description={statInsights ? `${statInsights.weakest.value} puntos actuales` : 'Sin lectura disponible'}
-            />
-          </section>
-
           <section className="panel character-panel">
             <div className="dashboard-section-header">
               <div>

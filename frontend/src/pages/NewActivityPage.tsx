@@ -165,21 +165,6 @@ export function NewActivityPage() {
       {createdMessage ? <FeedbackBanner tone="success">{createdMessage}</FeedbackBanner> : null}
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       {!error ? <FeedbackBanner tone="info">{validationHint}</FeedbackBanner> : null}
-      <section className="page-summary-grid">
-        <MetricCard
-          variant="card"
-          label="Tipo actual"
-          value={isFreeSelection ? 'Actividad libre' : 'Actividad estructurada'}
-          description={isFreeSelection ? 'Se resolvera con ajuste manual' : 'Se resolvera con aprobacion y propuesta automatica'}
-        />
-        <MetricCard
-          variant="card"
-          label="Validador probable"
-          value={user?.roleKey === 'small' ? 'Joan' : user?.roleKey === 'middle' ? 'Josep' : 'Cola general'}
-          description={isFreeSelection ? 'La actividad libre pedira ajuste manual' : 'La estructurada entrara con propuesta'}
-        />
-        <MetricCard variant="card" label="Titulo generado" value={generatedTitle} description={`${amountValue} ${amountUnit} | intensidad ${getIntensityLabel(intensity)}`} />
-      </section>
 
       <section className="form-flow-preview">
         <article className="panel form-flow-card">
@@ -195,11 +180,6 @@ export function NewActivityPage() {
               ? `${reviewerLabel} la vera como libre y necesitara ajustar XP manualmente.`
               : `${reviewerLabel} la vera con propuesta automatica lista para approve.`}
           </p>
-        </article>
-        <article className="panel form-flow-card">
-          <span className="eyebrow">Paso 3</span>
-          <strong>Confirma el impacto</strong>
-          <p className="muted">Despues del cierre, revisa Personaje, Historial y Ranking para ver el progreso aplicado.</p>
         </article>
       </section>
 

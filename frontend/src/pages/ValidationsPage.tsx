@@ -351,7 +351,6 @@ export function ValidationsPage() {
       {!loading ? (
         <section className="page-summary-grid">
           <MetricCard variant="card" label="Pendientes totales" value={summary.total} description="Vista actual de la cola" />
-          <MetricCard variant="card" label="Autores visibles" value={summary.authors} description="Autores tras aplicar filtros" />
           <MetricCard
             variant="card"
             label="Ruta dominante"
@@ -409,20 +408,6 @@ export function ValidationsPage() {
                 <p className="muted">{queueSignal.description}</p>
                 <div className="record-card-badges">
                   <StatusBadge tone={queueSignal.tone}>{queueSignal.badge}</StatusBadge>
-                </div>
-              </article>
-              <article className="panel validation-operation-card">
-                <span className="eyebrow">Ruta dominante</span>
-                <h2>{summary.freeItems > summary.structuredItems ? 'Predomina adjust' : 'Predomina approve'}</h2>
-                <p className="muted">
-                  {summary.freeItems > summary.structuredItems
-                    ? `La vista actual tiene mas libres (${summary.freeItems}) que estructuradas (${summary.structuredItems}).`
-                    : `La vista actual tiene mas estructuradas (${summary.structuredItems}) que libres (${summary.freeItems}).`}
-                </p>
-                <div className="record-card-badges">
-                  <StatusBadge tone={summary.freeItems > summary.structuredItems ? 'adjusted' : 'approved'}>
-                    {summary.freeItems > summary.structuredItems ? 'mas ajuste' : 'mas approve'}
-                  </StatusBadge>
                 </div>
               </article>
             </section>
@@ -487,29 +472,26 @@ export function ValidationsPage() {
                         </span>
                       </div>
 
-                      <div className="detail-list">
-                        <MetricCard
-                          variant="card"
-                          label="Ruta de cierre"
-                          value={activity.isFreeActivity ? 'Ajuste manual' : 'Aprobacion directa'}
-                          description={
-                            activity.isFreeActivity
+                      <div className="validation-snapshot-row">
+                        <div className="validation-snapshot-card">
+                          <span className="eyebrow">Ruta</span>
+                          <strong>{activity.isFreeActivity ? 'Ajuste manual' : 'Aprobacion directa'}</strong>
+                          <p className="muted">
+                            {activity.isFreeActivity
                               ? 'La libre exige repartir XP final y comentario.'
-                              : 'La estructurada conserva la propuesta automatica.'
-                          }
-                        />
-                        <MetricCard
-                          variant="card"
-                          label="Impacto estimado"
-                          value={`${totalImpact} XP`}
-                          description={formatAdjustment(adjustment)}
-                        />
-                        <MetricCard
-                          variant="card"
-                          label="Comentario final"
-                          value={adjustment.comment || 'Sin comentario'}
-                          description="Este texto se guardara como comentario del validador."
-                        />
+                              : 'La estructurada conserva la propuesta automatica.'}
+                          </p>
+                        </div>
+                        <div className="validation-snapshot-card">
+                          <span className="eyebrow">Impacto estimado</span>
+                          <strong>{totalImpact} XP</strong>
+                          <p className="muted">{formatAdjustment(adjustment)}</p>
+                        </div>
+                        <div className="validation-snapshot-card">
+                          <span className="eyebrow">Comentario final</span>
+                          <strong>{adjustment.comment || 'Sin comentario'}</strong>
+                          <p className="muted">Este texto se guardara como comentario del validador.</p>
+                        </div>
                       </div>
 
                       {activity.isFreeActivity ? (

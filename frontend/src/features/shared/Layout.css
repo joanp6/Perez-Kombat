@@ -627,7 +627,7 @@ textarea {
 }
 
 .history-toolbar strong,
-.workflow-guide-step strong,
+.workflow-guide-inline-step strong,
 .ranking-rivalry-copy h2,
 .workflow-guide-header h2 {
   color: #f0a820;
@@ -741,13 +741,13 @@ textarea {
   margin: 8px 0 0;
 }
 
-.workflow-guide-steps {
+.workflow-guide-inline {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
-.workflow-guide-step {
+.workflow-guide-inline-step {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -757,8 +757,8 @@ textarea {
   border: 1px solid rgba(200, 134, 10, 0.12);
 }
 
-.workflow-guide-step p {
-  margin: 0;
+.workflow-guide-inline-step strong {
+  color: #f0a820;
 }
 
 /* ============================================================
@@ -930,6 +930,31 @@ textarea {
 }
 
 .validation-operation-card p {
+  margin: 0;
+}
+
+.validation-snapshot-row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.validation-snapshot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(12, 7, 2, 0.42);
+  border: 1px solid rgba(200, 134, 10, 0.12);
+}
+
+.validation-snapshot-card strong {
+  color: #f0a820;
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.validation-snapshot-card p {
   margin: 0;
 }
 
@@ -1203,6 +1228,12 @@ textarea {
   gap: 10px;
   flex-wrap: wrap;
   margin-top: auto;
+}
+
+.dashboard-decision-notes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 /* Dashboard sections */
@@ -1988,7 +2019,7 @@ pre.inline-code {
   }
 
   .auth-login-summary,
-  .workflow-guide-steps,
+  .workflow-guide-inline,
   .ranking-context-grid,
   .dashboard-decision-grid,
   .validation-operations-grid,
@@ -2005,6 +2036,7 @@ pre.inline-code {
   }
 
   .validation-adjust-grid,
+  .validation-snapshot-row,
   .detail-list,
   .page-summary-grid,
   .history-hero-grid,
@@ -2013,7 +2045,7 @@ pre.inline-code {
     grid-template-columns: 1fr;
   }
 
-  .workflow-guide-step,
+  .workflow-guide-inline-step,
   .ranking-rivalry-card,
   .validation-adjust-panel,
   .history-toolbar {

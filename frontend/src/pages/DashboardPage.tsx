@@ -385,30 +385,28 @@ export function DashboardPage() {
                 </div>
               </article>
 
-              {riskSignal ? (
+              {riskSignal || likelyResolution ? (
                 <article className="panel dashboard-decision-card">
-                  <span className="eyebrow">Riesgo actual</span>
-                  <h2>{riskSignal.title}</h2>
-                  <p className="muted">{riskSignal.description}</p>
-                  <div className="dashboard-decision-footer">
-                    <StatusBadge tone={riskSignal.tone}>{riskSignal.badge}</StatusBadge>
-                    <Link className="ghost-button" to={riskSignal.to}>
-                      {riskSignal.ctaLabel}
-                    </Link>
+                  <span className="eyebrow">Estado del circuito</span>
+                  <h2>{riskSignal?.title ?? likelyResolution?.title}</h2>
+                  <p className="muted">{riskSignal?.description ?? likelyResolution?.description}</p>
+                  <div className="dashboard-decision-notes">
+                    {riskSignal ? <StatusBadge tone={riskSignal.tone}>{riskSignal.badge}</StatusBadge> : null}
+                    {likelyResolution ? (
+                      <StatusBadge tone={likelyResolution.tone}>{likelyResolution.badge}</StatusBadge>
+                    ) : null}
                   </div>
-                </article>
-              ) : null}
-
-              {likelyResolution ? (
-                <article className="panel dashboard-decision-card">
-                  <span className="eyebrow">Siguiente cierre probable</span>
-                  <h2>{likelyResolution.title}</h2>
-                  <p className="muted">{likelyResolution.description}</p>
                   <div className="dashboard-decision-footer">
-                    <StatusBadge tone={likelyResolution.tone}>{likelyResolution.badge}</StatusBadge>
-                    <Link className="ghost-button" to={likelyResolution.to}>
-                      {likelyResolution.ctaLabel}
-                    </Link>
+                    {riskSignal ? (
+                      <Link className="ghost-button" to={riskSignal.to}>
+                        {riskSignal.ctaLabel}
+                      </Link>
+                    ) : null}
+                    {likelyResolution ? (
+                      <Link className="ghost-button" to={likelyResolution.to}>
+                        {likelyResolution.ctaLabel}
+                      </Link>
+                    ) : null}
                   </div>
                 </article>
               ) : null}

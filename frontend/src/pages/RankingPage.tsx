@@ -22,7 +22,6 @@ export function RankingPage() {
 
     return {
       leader,
-      highestLevel: leader?.level ?? 0,
       currentUserRank: currentUserIndex >= 0 ? currentUserIndex + 1 : null,
     };
   }, [items, user?.displayName]);
@@ -105,13 +104,7 @@ export function RankingPage() {
             variant="card"
             label="Lider actual"
             value={summary.leader?.displayName ?? 'Sin datos'}
-            description="Primer puesto del ranking"
-          />
-          <MetricCard
-            variant="card"
-            label="Nivel lider"
-            value={summary.highestLevel}
-            description="Referencia actual del tablero"
+            description={summary.leader ? `Nivel ${summary.leader.level} | ${summary.leader.totalXp} XP` : 'Primer puesto del ranking'}
           />
           <MetricCard
             variant="card"

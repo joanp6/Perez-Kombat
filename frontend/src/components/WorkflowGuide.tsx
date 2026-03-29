@@ -42,38 +42,31 @@ export function WorkflowGuide({ roleKey, onDismiss }: WorkflowGuideProps) {
         </button>
       </div>
 
-      <div className="workflow-guide-steps">
-        <article className="workflow-guide-step">
-          <span className="eyebrow">Paso 1</span>
-          <strong>Registra una actividad</strong>
-          <p className="muted">Empieza con una estructurada si quieres cerrar una vuelta rapida del flujo.</p>
-          <Link className="primary-button" to="/activities/new">
-            Registrar actividad
-          </Link>
+      <div className="workflow-guide-inline">
+        <article className="workflow-guide-inline-step">
+          <span className="eyebrow">1. Registrar</span>
+          <strong>Crea una actividad estructurada si quieres una vuelta rapida del flujo.</strong>
         </article>
+        <article className="workflow-guide-inline-step">
+          <span className="eyebrow">2. Validar</span>
+          <strong>{copy.validateLine}</strong>
+        </article>
+        <article className="workflow-guide-inline-step">
+          <span className="eyebrow">3. Confirmar</span>
+          <strong>Comprueba el cierre en Personaje, Historial y Ranking.</strong>
+        </article>
+      </div>
 
-        <article className="workflow-guide-step">
-          <span className="eyebrow">Paso 2</span>
-          <strong>Revisa la cola de validaciones</strong>
-          <p className="muted">{copy.validateLine}</p>
-          <Link className="secondary-button" to="/validations">
-            Abrir validaciones
-          </Link>
-        </article>
-
-        <article className="workflow-guide-step">
-          <span className="eyebrow">Paso 3</span>
-          <strong>Comprueba progreso y posicion</strong>
-          <p className="muted">El cierre del flujo se ve sobre todo en Personaje, Historial y Ranking.</p>
-          <div className="workflow-guide-actions">
-            <Link className="ghost-button" to="/character">
-              Ver personaje
-            </Link>
-            <Link className="ghost-button" to="/ranking">
-              Ver ranking
-            </Link>
-          </div>
-        </article>
+      <div className="workflow-guide-actions">
+        <Link className="primary-button" to="/activities/new">
+          Registrar actividad
+        </Link>
+        <Link className="secondary-button" to="/validations">
+          Abrir validaciones
+        </Link>
+        <Link className="ghost-button" to="/character">
+          Ver personaje
+        </Link>
       </div>
     </section>
   );
