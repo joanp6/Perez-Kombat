@@ -131,6 +131,8 @@ export function ValidationsPage() {
       ),
     };
   }, [adjustments, filteredItems]);
+  const dominantRoute = summary.freeItems > summary.structuredItems ? 'adjust' : 'approve';
+  const nextFocus = filteredItems[0] ?? null;
   const queueSignal = useMemo(() => {
     if (!filteredItems.length) {
       return null;
@@ -265,15 +267,14 @@ export function ValidationsPage() {
       />
       {feedback ? <FeedbackBanner tone="success">{feedback}</FeedbackBanner> : null}
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
-      {!loading && !error ? <FeedbackBanner tone="info">{viewerLoop}</FeedbackBanner> : null}
       {!loading ? (
-        <section className="panel page-focus-hero">
+        <section className="panel page-focus-hero validation-page-hero">
           <div className="page-focus-main">
             <span className="eyebrow">Cola actual</span>
             <h2>{summary.total ? `${summary.total} pendientes visibles` : 'Cola despejada'}</h2>
             <p className="muted">
               {summary.total
-                ? `La ruta dominante ahora mismo es ${summary.freeItems > summary.structuredItems ? 'adjust' : 'approve'} y el impacto editable visible suma ${summary.manualImpact} XP.`
+                ? `La cola ya esta lista para trabajar. ${summary.freeItems ? `${summary.freeItems} actividades piden ajuste manual.` : 'Todo lo visible entra por approve directo.'}`
                 : 'Cuando aparezcan actividades que puedas cerrar, esta zona te dira por donde empezar.'}
             </p>
             <div className="inline-actions">
@@ -283,11 +284,33 @@ export function ValidationsPage() {
               </StatusBadge>
               <StatusBadge tone="approved">{summary.structuredItems} estructuradas</StatusBadge>
             </div>
+            <div className="page-focus-note validation-hero-note">
+              <span className="eyebrow">{nextFocus ? 'Siguiente cierre recomendado' : 'Como leer la cola'}</span>
+              <strong>
+                {nextFocus
+                  ? `${nextFocus.title} entra por ${nextFocus.isFreeActivity ? 'adjust' : 'approve'} y marca la siguiente accion util.`
+                  : 'La cola se ordena para que empieces por el cierre mas inmediato.'}
+              </strong>
+              <p className="muted">
+                {nextFocus
+                  ? queueSignal?.description ?? viewerLoop
+                  : viewerLoop}
+              </p>
+            </div>
           </div>
-          <div className="page-focus-side">
-            <MetricCard variant="card" label="Ruta dominante" value={summary.freeItems > summary.structuredItems ? 'adjust' : 'approve'} description={`${summary.freeItems} libres | ${summary.structuredItems} estructuradas`} />
-            <MetricCard variant="card" label="Impacto editable" value={`${summary.manualImpact} XP`} description="Suma visible del impacto potencial" />
-            <MetricCard variant="card" label="Autores" value={summary.authors || 0} description="Autores visibles con los filtros actuales" />
+          <div className="page-focus-side validation-hero-side">
+            <MetricCard
+              variant="card"
+              label="Ruta dominante"
+              value={dominantRoute}
+              description={`${summary.freeItems} libres | ${summary.structuredItems} estructuradas`}
+            />
+            <MetricCard
+              variant="card"
+              label="Carga visible"
+              value={`${summary.manualImpact} XP`}
+              description={`${summary.authors || 0} autores con ${summary.total} cierres`}
+            />
           </div>
           {items.length > 0 ? (
             <div className="page-focus-footer page-focus-footer-stack compact-filter-grid">
@@ -350,32 +373,6 @@ export function ValidationsPage() {
 
       {!loading && filteredItems.length > 0 ? (
         <div className="validation-groups">
-          {queueSignal ? (
-            <section className="page-inline-metrics">
-              <article className="panel validation-operation-card">
-                <span className="eyebrow">Siguiente a resolver</span>
-                <h2>{filteredItems[0].title}</h2>
-                <p className="muted">
-                  {filteredItems[0].authorDisplayName} tiene la primera actividad visible tras aplicar filtros.
-                </p>
-                <div className="record-card-badges">
-                  <StatusBadge tone={filteredItems[0].isFreeActivity ? 'adjusted' : 'approved'}>
-                    {filteredItems[0].isFreeActivity ? 'ajuste' : 'approve'}
-                  </StatusBadge>
-                  <StatusBadge tone="pending">{getIntensityLabel(filteredItems[0].intensity)}</StatusBadge>
-                </div>
-              </article>
-              <article className="panel validation-operation-card">
-                <span className="eyebrow">Riesgo actual</span>
-                <h2>{queueSignal.title}</h2>
-                <p className="muted">{queueSignal.description}</p>
-                <div className="record-card-badges">
-                  <StatusBadge tone={queueSignal.tone}>{queueSignal.badge}</StatusBadge>
-                </div>
-              </article>
-            </section>
-          ) : null}
-
           {groups.map((group) => (
             <section className="panel validation-group" key={group.authorDisplayName}>
               <div className="validation-group-header">
@@ -383,7 +380,7 @@ export function ValidationsPage() {
                   <span className="eyebrow">Turno de revisar</span>
                   <h2>{group.authorDisplayName}</h2>
                   <p className="muted">
-                    {group.structuredItems} estructuradas, {group.freeItems} libres, impacto visible de {group.totalImpact} XP si cierras todo.
+                    {group.items.length} actividades en bloque. {group.freeItems ? `${group.freeItems} piden adjust manual.` : 'Todas se pueden resolver por approve.'}
                   </p>
                 </div>
                 <div className="record-card-badges">
@@ -391,6 +388,7 @@ export function ValidationsPage() {
                   <StatusBadge tone={group.freeItems ? 'adjusted' : 'completed'}>
                     {group.freeItems ? `${group.freeItems} con ajuste` : 'todo con aprobacion'}
                   </StatusBadge>
+                  <StatusBadge tone="approved">{group.totalImpact} XP visibles</StatusBadge>
                 </div>
               </div>
 
@@ -425,34 +423,41 @@ export function ValidationsPage() {
                       </div>
 
                       <div className="validation-guidance">
-                        <strong>
+                        <strong className="validation-guidance-title">
                           {activity.isFreeActivity
-                            ? 'Actividad libre: ajusta el reparto final antes de cerrarla.'
-                            : 'Actividad estructurada: contrasta el contexto y decide si apruebas o rechazas.'}
+                            ? 'Actividad libre: reparte XP, deja comentario y luego cierra.'
+                            : 'Actividad estructurada: contrasta el contexto y aprueba si encaja.'}
                         </strong>
                         <span className="muted">
                           {activity.description || 'Sin comentario adicional del autor.'}
                         </span>
                       </div>
 
-                      <div className="validation-snapshot-row">
+                      <div className="validation-snapshot-row validation-snapshot-row-lean">
                         <div className="validation-snapshot-card">
-                          <span className="eyebrow">Impacto estimado</span>
-                          <strong>{totalImpact} XP</strong>
-                          <p className="muted">{formatAdjustment(adjustment)}</p>
+                          <span className="eyebrow">Ruta de cierre</span>
+                          <strong>{activity.isFreeActivity ? 'Adjust manual' : 'Approve directo'}</strong>
+                          <p className="muted">
+                            {activity.isFreeActivity
+                              ? 'La propuesta visible se usa solo como punto de partida editable.'
+                              : 'La actividad ya viene con una propuesta automatica lista para contraste.'}
+                          </p>
                         </div>
                         <div className="validation-snapshot-card">
-                          <span className="eyebrow">Comentario final</span>
-                          <strong>{adjustment.comment || 'Sin comentario'}</strong>
-                          <p className="muted">Este texto se guardara como comentario del validador.</p>
+                          <span className="eyebrow">Impacto actual</span>
+                          <strong>{totalImpact} XP</strong>
+                          <p className="muted">{formatAdjustment(adjustment)}</p>
                         </div>
                       </div>
 
                       {activity.isFreeActivity ? (
                         <section className="validation-adjust-panel">
-                          <div className="form-section-heading">
-                            <span className="eyebrow">Ajuste manual</span>
-                            <strong>XP final editable para esta actividad libre</strong>
+                          <div className="validation-adjust-header">
+                            <div className="form-section-heading">
+                              <span className="eyebrow">Herramienta de ajuste</span>
+                              <strong>Reparte el XP final y deja trazabilidad clara</strong>
+                            </div>
+                            <StatusBadge tone="adjusted">{totalImpact} XP</StatusBadge>
                           </div>
                           <div className="validation-adjust-grid">
                             <label>
@@ -533,7 +538,7 @@ export function ValidationsPage() {
                               }
                             />
                             <span className="field-hint">
-                              Explica por que has repartido el XP de esta forma para dejar trazabilidad clara.
+                              Explica el criterio del reparto en una frase corta y util para el historial.
                             </span>
                           </label>
                         </section>

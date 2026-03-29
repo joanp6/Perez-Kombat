@@ -164,7 +164,6 @@ export function NewActivityPage() {
       />
       {createdMessage ? <FeedbackBanner tone="success">{createdMessage}</FeedbackBanner> : null}
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
-      {!error ? <FeedbackBanner tone="info">{validationHint}</FeedbackBanner> : null}
 
       <section className="panel page-focus-hero">
         <div className="page-focus-main">
@@ -183,12 +182,21 @@ export function NewActivityPage() {
             </StatusBadge>
             <StatusBadge tone="pending">{getIntensityLabel(intensity)}</StatusBadge>
           </div>
+          <div className="page-focus-note hero-action-note">
+            <span className="eyebrow">Que pasara despues</span>
+            <strong>{validationHint}</strong>
+            <p className="muted">
+              {isFreeSelection
+                ? 'Usa libre solo cuando el preset no encaje: la actividad entrara en Validaciones como trabajo manual.'
+                : 'Con un preset estructurado dejas la actividad lista para un cierre rapido y legible.'}
+            </p>
+          </div>
         </div>
         <div className="page-focus-side">
           <MetricCard variant="card" label="Validador probable" value={reviewerLabel} description="Segun el circuito actual del MVP" />
           <MetricCard
             variant="card"
-            label="Ruta"
+            label="Ruta prevista"
             value={isFreeSelection ? 'adjust' : 'approve'}
             description={`${amountValue} ${amountUnit} | ${getIntensityLabel(intensity)}`}
           />
@@ -200,8 +208,8 @@ export function NewActivityPage() {
           <div className="form-panel-header">
             <div>
               <span className="eyebrow">Formulario</span>
-              <h2>{generatedTitle}</h2>
-              <p className="muted">Elige un preset, completa los datos base y anade contexto solo si ayuda al cierre.</p>
+              <h2>Registro guiado</h2>
+              <p className="muted">Primero elige el preset, despues completa los datos base y anade contexto solo si ayuda de verdad al cierre.</p>
             </div>
             <div className="inline-actions">
               <StatusBadge tone={isFreeSelection ? 'adjusted' : 'approved'}>
@@ -215,8 +223,8 @@ export function NewActivityPage() {
 
           <section className="form-section">
             <div className="form-section-heading">
-              <span className="eyebrow">Presets utiles</span>
-              <strong>Presets utiles para este usuario</strong>
+              <span className="eyebrow">1. Preset</span>
+              <strong>Elige la ruta que mejor describe la actividad</strong>
             </div>
             <div className="form-preset-strip">
               {suggestedPresets.map((preset) => {
@@ -235,14 +243,14 @@ export function NewActivityPage() {
               })}
             </div>
             <p className="muted">
-              Usa un atajo y despues ajusta intensidad, cantidad o comentario sin salir del flujo.
+              Usa un atajo y luego afina intensidad, cantidad o comentario sin salir del flujo.
             </p>
           </section>
 
           <section className="form-section">
             <div className="form-section-heading">
-              <span className="eyebrow">Tipo de actividad</span>
-              <strong>Preset y naturaleza del alta</strong>
+              <span className="eyebrow">2. Naturaleza</span>
+              <strong>Preset, intensidad y lectura del alta</strong>
             </div>
             <div className="form-grid">
               <label>
@@ -282,7 +290,7 @@ export function NewActivityPage() {
 
           <section className="form-section">
             <div className="form-section-heading">
-              <span className="eyebrow">Datos base</span>
+              <span className="eyebrow">3. Datos base</span>
               <strong>Cantidad, unidad y fecha</strong>
             </div>
             <div className="form-grid">
@@ -311,7 +319,7 @@ export function NewActivityPage() {
 
           <section className="form-section">
             <div className="form-section-heading">
-              <span className="eyebrow">Contexto opcional</span>
+              <span className="eyebrow">4. Contexto opcional</span>
               <strong>Comentario visible para validacion</strong>
             </div>
             <label>
@@ -331,36 +339,36 @@ export function NewActivityPage() {
         <aside className="panel form-sidebar">
           <div className="form-section-heading">
             <span className="eyebrow">Resumen previo</span>
-            <strong>Lectura rapida</strong>
+            <strong>Lo importante antes de guardar</strong>
           </div>
-          <div className="page-inline-metrics">
-            <MetricCard
-              variant="card"
-              label="Ruta esperada"
-              value={isFreeSelection ? 'Ajuste manual' : 'Approve con propuesta'}
-              description={
-                isFreeSelection
+          <div className="form-sidebar-list">
+            <article className="form-sidebar-item">
+              <span className="eyebrow">Ruta</span>
+              <strong>{isFreeSelection ? 'Adjust manual' : 'Approve con propuesta'}</strong>
+              <p className="muted">
+                {isFreeSelection
                   ? 'La actividad libre quedara pendiente de ajuste manual en Validaciones.'
-                  : 'La actividad estructurada se creara con propuesta automatica de XP.'
-              }
-            />
-            <MetricCard
-              variant="card"
-              label="Validador probable"
-              value={reviewerLabel}
-              description={`Intensidad ${getIntensityLabel(intensity)} | ${category}/${type}`}
-            />
+                  : 'La actividad estructurada se creara con propuesta automatica de XP.'}
+              </p>
+            </article>
+            <article className="form-sidebar-item">
+              <span className="eyebrow">Validador probable</span>
+              <strong>{reviewerLabel}</strong>
+              <p className="muted">
+                {category}/{type} | Intensidad {getIntensityLabel(intensity).toLowerCase()}
+              </p>
+            </article>
           </div>
           <div className="form-note">
             <span className="eyebrow">Despues del alta</span>
             <strong>{isFreeSelection ? 'Actividad libre' : 'Actividad estructurada'}</strong>
             <p className="muted">
               {isFreeSelection
-                ? 'Utiliza esta opcion cuando no exista un preset estructurado que represente bien la actividad.'
+                ? 'Usala cuando el preset estructurado no represente bien lo que has hecho.'
                 : 'Mantiene el flujo normal del MVP y deja la propuesta automatica preparada para validacion.'}
             </p>
             <p className="muted">
-              Lo normal despues es entrar en Historial o Personaje para seguir el cierre cuando {reviewerLabel} la valide.
+              Lo normal despues es revisar Historial o Personaje cuando {reviewerLabel} haya cerrado la actividad.
             </p>
           </div>
         </aside>

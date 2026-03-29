@@ -729,7 +729,7 @@ textarea {
 
 .history-toolbar {
   display: grid;
-  gap: 16px;
+  gap: 14px;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
   align-items: end;
 }
@@ -885,6 +885,14 @@ textarea {
   gap: 16px;
 }
 
+.ranking-page-hero {
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 280px);
+}
+
+.ranking-focus-strip {
+  max-width: 60ch;
+}
+
 .ranking-race-shell {
   display: flex;
   flex-direction: column;
@@ -1014,6 +1022,18 @@ textarea {
   flex-wrap: wrap;
 }
 
+.validation-page-hero {
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 280px);
+}
+
+.validation-hero-side {
+  gap: 12px;
+}
+
+.validation-hero-note {
+  max-width: 62ch;
+}
+
 .validation-toolbar {
   display: flex;
   flex-direction: column;
@@ -1045,6 +1065,10 @@ textarea {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.validation-snapshot-row-lean {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
 .validation-snapshot-card {
@@ -1107,6 +1131,13 @@ textarea {
   border: 1px solid rgba(200, 134, 10, 0.12);
 }
 
+.validation-adjust-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .validation-adjust-grid {
   display: grid;
   gap: 12px;
@@ -1148,7 +1179,7 @@ textarea {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid rgba(200, 134, 10, 0.14);
 }
 
@@ -1163,16 +1194,21 @@ textarea {
 
 .validation-record-card {
   background: rgba(28, 14, 4, 0.88);
+  gap: 14px;
 }
 
 .validation-guidance {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
+  gap: 4px;
+  padding: 8px 10px;
   border-radius: 10px;
   background: rgba(12, 7, 2, 0.38);
   border: 1px solid rgba(200, 134, 10, 0.12);
+}
+
+.validation-guidance-title {
+  line-height: 1.4;
 }
 
 /* ============================================================
@@ -1680,6 +1716,7 @@ textarea {
 
 .form-shell {
   align-items: start;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 360px);
 }
 
 .form-panel,
@@ -1741,6 +1778,26 @@ textarea {
   background: rgba(14, 8, 2, 0.65);
   border-radius: 10px;
   border: 1px solid rgba(200, 134, 10, 0.12);
+}
+
+.form-sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-sidebar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(12, 7, 2, 0.42);
+  border: 1px solid rgba(200, 134, 10, 0.12);
+}
+
+.form-sidebar-item p {
+  margin: 0;
 }
 
 .form-inline-note {
@@ -2032,6 +2089,7 @@ pre.inline-code {
   .record-card-header,
   .table-shell-header,
   .validation-group-header,
+  .validation-adjust-header,
   .challenge-card-header,
   .challenge-card-progress-copy,
   .workflow-guide-header,
@@ -2069,6 +2127,10 @@ pre.inline-code {
 
   .form-panel-header {
     flex-direction: column;
+  }
+
+  .form-shell {
+    grid-template-columns: 1fr;
   }
 
   .dashboard-hero-side,

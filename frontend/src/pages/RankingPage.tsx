@@ -100,7 +100,7 @@ export function RankingPage() {
 
       {!loading && !error && items.length > 0 ? (
         <>
-          <section className="panel page-focus-hero">
+          <section className="panel page-focus-hero ranking-page-hero">
             <div className="page-focus-main">
               <span className="eyebrow">Duelo principal</span>
               <h2>{rivalry ? `${rivalry.leader.displayName} lleva la iniciativa` : 'Josep y Joan siguen en carrera'}</h2>
@@ -116,7 +116,7 @@ export function RankingPage() {
                 </StatusBadge>
               </div>
               {currentUserSnapshot ? (
-                <div className="compact-signal-list">
+                <div className="compact-signal-list ranking-focus-strip">
                   <div className="compact-signal-item">
                     <StatusBadge tone="approved">puesto #{currentUserSnapshot.position}</StatusBadge>
                     <span className="muted">
@@ -130,7 +130,7 @@ export function RankingPage() {
                     </span>
                   </div>
                 </div>
-              ) : null}
+                ) : null}
             </div>
             <div className="page-focus-side">
               <MetricCard
@@ -141,9 +141,13 @@ export function RankingPage() {
               />
               <MetricCard
                 variant="card"
-                label="Brecha actual"
-                value={rivalry ? `${rivalry.xpGap} XP` : 'Sin comparativa'}
-                description={rivalry ? `${rivalry.levelGap} niveles | ${rivalry.statsGap} stats` : 'Sin comparativa activa'}
+                label="Tu lectura"
+                value={currentUserSnapshot ? `#${currentUserSnapshot.position}` : 'Sin puesto'}
+                description={
+                  rivalry
+                    ? `${rivalry.xpGap} XP de brecha | ${rivalry.levelGap} niveles`
+                    : 'Sin comparativa activa'
+                }
               />
             </div>
             <div className="page-focus-footer">
@@ -164,7 +168,7 @@ export function RankingPage() {
               <div>
                 <span className="eyebrow">Comparativa actual</span>
                 <h2>Tabla principal</h2>
-                <p className="muted">Ordenado por nivel, XP total y suma de stats, sin tocar la regla del MVP.</p>
+                <p className="muted">Ordenada por nivel, XP total y suma de stats. Esta es la lectura final cuando quieres comparar de un vistazo.</p>
               </div>
               <StatusBadge tone="approved">#{1} {items[0].displayName}</StatusBadge>
             </div>

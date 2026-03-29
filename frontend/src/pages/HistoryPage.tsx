@@ -91,8 +91,8 @@ export function HistoryPage() {
         <section className="panel history-toolbar">
           <div>
             <span className="eyebrow">Filtros de lectura</span>
-            <strong>Reduce la vista sin tocar datos reales</strong>
-            <p className="muted">Filtra por estado o por tipo para localizar mas rapido cada cierre.</p>
+            <strong>Acota el timeline sin tocar datos reales</strong>
+            <p className="muted">Estado y tipo te ayudan a encontrar antes cada cierre visible.</p>
           </div>
           <div className="compact-filter-grid">
             <label className="compact-filter-field">
@@ -156,7 +156,9 @@ export function HistoryPage() {
                     {getActivityStatusLabel(filteredSummary.latest.status)}
                   </StatusBadge>
                 ) : null}
-                <StatusBadge tone="completed">{filteredSummary.totalStatXp} XP de stats</StatusBadge>
+                <StatusBadge tone="approved">{filteredSummary.approved} aprobadas</StatusBadge>
+                <StatusBadge tone="adjusted">{filteredSummary.adjusted} ajustadas</StatusBadge>
+                {filteredSummary.rejected ? <StatusBadge tone="rejected">{filteredSummary.rejected} rechazadas</StatusBadge> : null}
               </div>
               <div className="page-focus-note">
                 <span className="eyebrow">Comentario final</span>
@@ -166,8 +168,7 @@ export function HistoryPage() {
             </div>
             <div className="page-focus-side">
               <MetricCard variant="card" label="Registros" value={filteredSummary.total} description="Entradas visibles con los filtros actuales" />
-              <MetricCard variant="card" label="XP aplicado" value={filteredSummary.totalGeneralXp} description="XP general acumulado en esta vista" />
-              <MetricCard variant="card" label="Estados" value={`${filteredSummary.approved} / ${filteredSummary.adjusted}`} description={`${filteredSummary.rejected} rechazadas`} />
+              <MetricCard variant="card" label="XP visible" value={filteredSummary.totalGeneralXp} description={`${filteredSummary.totalStatXp} XP de stats en esta vista`} />
             </div>
             <div className="page-focus-footer">
               <Link className="primary-button" to="/activities/new">
@@ -187,9 +188,9 @@ export function HistoryPage() {
               <div>
                 <span className="eyebrow">Timeline</span>
                 <h2>Secuencia reciente</h2>
-                <p className="muted">Los ultimos hitos aplicados al personaje, leidos como una secuencia clara.</p>
+                <p className="muted">Los cierres mas recientes del personaje leidos como una secuencia rapida.</p>
               </div>
-              <StatusBadge tone="adjusted">{timelineItems.length} hitos</StatusBadge>
+              <StatusBadge tone="adjusted">ultimos {timelineItems.length}</StatusBadge>
             </div>
             <div className="history-timeline">
               {timelineItems.map((item) => (
@@ -221,9 +222,9 @@ export function HistoryPage() {
               <div>
                 <span className="eyebrow">Registro historico</span>
                 <h2>Archivo completo</h2>
-                <p className="muted">Consulta estado final, XP aplicado y comentario del validador sin salir de la vista.</p>
+                <p className="muted">La tabla completa queda como segunda capa de consulta cuando necesitas detalle fino.</p>
               </div>
-              <StatusBadge tone="completed">{items.length} entradas</StatusBadge>
+              <StatusBadge tone="completed">{filteredItems.length} visibles</StatusBadge>
             </div>
             <table className="table">
               <thead>
