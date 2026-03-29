@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import type { RoleKey } from '../types/api';
 
 type WorkflowGuideProps = {
@@ -55,18 +54,6 @@ export function WorkflowGuide({ roleKey, onDismiss }: WorkflowGuideProps) {
           <span className="eyebrow">3. Confirmar</span>
           <strong>Comprueba el cierre en Personaje, Historial y Ranking.</strong>
         </article>
-      </div>
-
-      <div className="workflow-guide-actions">
-        <Link className="primary-button" to="/activities/new">
-          Registrar actividad
-        </Link>
-        <Link className="secondary-button" to="/validations">
-          Abrir validaciones
-        </Link>
-        <Link className="ghost-button" to="/character">
-          Ver personaje
-        </Link>
       </div>
     </section>
   );

@@ -22,7 +22,6 @@ type CharacterPageData = {
 const quickLinks = [
   { to: '/activities/new', label: 'Registrar hazana', tone: 'primary' as const },
   { to: '/validations', label: 'Validaciones', tone: 'secondary' as const },
-  { to: '/history', label: 'Historial', tone: 'ghost' as const },
 ];
 
 const STAT_MAX = 20;
@@ -260,6 +259,25 @@ export function CharacterPage() {
                 <p className="muted">{roleSummary.duel}</p>
               </div>
 
+              <div className="character-hero-snapshot">
+                <MetricCard
+                  variant="card"
+                  label="XP total"
+                  value={data.character.totalXp}
+                  description={levelSummary ? `${levelSummary.xpToNextLevel} XP para el siguiente nivel` : 'Sin lectura disponible'}
+                />
+                <MetricCard
+                  variant="card"
+                  label="Atributo dominante"
+                  value={statInsights?.strongest.label ?? 'Sin lectura'}
+                  description={
+                    statInsights
+                      ? `${statInsights.strongest.value} puntos actuales`
+                      : 'Sin lectura disponible'
+                  }
+                />
+              </div>
+
               <div className="page-focus-footer">
                 {quickLinks.map((link) => (
                   <Link
@@ -300,18 +318,6 @@ export function CharacterPage() {
                 label="Siguiente hito"
                 value={levelSummary ? `${levelSummary.xpToNextLevel} XP` : 'Sin datos'}
                 description={levelSummary ? `Objetivo inmediato: nivel ${data.character.level + 1}` : 'Sin lectura disponible'}
-              />
-              <MetricCard
-                variant="card"
-                label="Palanca recomendada"
-                value={closestChallenge?.challenge.bonusStatType ?? statInsights?.weakest.label ?? 'Sin foco'}
-                description={
-                  closestChallenge
-                    ? `El reto "${closestChallenge.challenge.title}" esta mas cerca de cerrarse.`
-                    : statInsights
-                      ? `Tu margen mayor ahora mismo esta en ${statInsights.weakest.label.toLowerCase()}.`
-                      : 'Sin lectura disponible'
-                }
               />
             </div>
           </section>
@@ -389,6 +395,15 @@ export function CharacterPage() {
                   : `${challengeSummary.active} en marcha`}
               </StatusBadge>
             </div>
+            {closestChallenge ? (
+              <div className="page-focus-note">
+                <span className="eyebrow">Reto mas caliente</span>
+                <strong>{closestChallenge.challenge.title}</strong>
+                <p className="muted">
+                  {Math.round(closestChallenge.ratio * 100)}% completado | bonus {closestChallenge.challenge.bonusStatXp} XP en {closestChallenge.challenge.bonusStatType.toLowerCase()}.
+                </p>
+              </div>
+            ) : null}
             {data.challenges.length ? (
               <div className="character-challenge-list">
                 {data.challenges.map((challenge) => (
@@ -396,6 +411,7 @@ export function CharacterPage() {
                     key={challenge.id}
                     challenge={challenge}
                     progress={data.progress.find((item) => item.challengeId === challenge.id)}
+                    compact
                   />
                 ))}
               </div>

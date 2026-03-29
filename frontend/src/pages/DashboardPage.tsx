@@ -285,7 +285,6 @@ export function DashboardPage() {
         }
       />
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
-      {!loading && !error ? <FeedbackBanner tone="info">{roleSummary}</FeedbackBanner> : null}
       {loading ? <LoadingState label="Cargando arena..." /> : null}
       {!loading && !error && showGuide ? (
         <WorkflowGuide
@@ -313,6 +312,7 @@ export function DashboardPage() {
                 <p className="muted" style={{ marginBottom: '12px' }}>
                   {user?.displayName ?? 'Jugador'} | {getRoleLabel(user?.roleKey)} | Etapa {data.character.avatarStage}
                 </p>
+                <p className="dashboard-hero-lead">{roleSummary}</p>
                 <div className="inline-actions">
                   <StatusBadge tone="approved">Nivel {data.character.level}</StatusBadge>
                   <StatusBadge tone={data.pendingItems.length ? 'pending' : 'completed'}>
@@ -324,7 +324,7 @@ export function DashboardPage() {
                 </div>
 
                 {nextAction ? (
-                  <div className="page-focus-note">
+                  <div className="page-focus-note hero-action-note">
                     <span className="eyebrow">Haz esto ahora</span>
                     <strong>{nextAction.title}</strong>
                     <p className="muted">{nextAction.description}</p>
