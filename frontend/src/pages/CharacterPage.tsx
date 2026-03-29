@@ -264,6 +264,47 @@ export function CharacterPage() {
             />
           </section>
 
+          <section className="panel character-panel">
+            <div className="dashboard-section-header">
+              <div>
+                <h2>Progreso visual</h2>
+                <p className="muted">Etapa actual del avatar y lectura rapida de cosmeticos ya desbloqueados.</p>
+              </div>
+              <StatusBadge tone="completed">Etapa {data.character.avatarStage}</StatusBadge>
+            </div>
+            <div className="character-progression-grid">
+              <MetricCard
+                variant="card"
+                label="Etapa visual"
+                value={data.character.avatarStage}
+                description="Estado actual del avatar dentro del MVP"
+              />
+              <MetricCard
+                variant="card"
+                label="Siguiente hito"
+                value={levelSummary ? `${levelSummary.xpToNextLevel} XP` : 'Sin datos'}
+                description={levelSummary ? `Objetivo inmediato: nivel ${data.character.level + 1}` : 'Sin lectura disponible'}
+              />
+              <MetricCard
+                variant="card"
+                label="Cosmeticos activos"
+                value={data.character.cosmetics.length}
+                description={data.character.cosmetics.length ? 'Desbloqueos visibles del personaje' : 'Todavia no hay cosmeticos activos'}
+              />
+            </div>
+            <div className="character-cosmetic-list">
+              {data.character.cosmetics.length ? (
+                data.character.cosmetics.map((cosmetic) => (
+                  <StatusBadge key={cosmetic.cosmeticKey} tone={cosmetic.isEquipped ? 'approved' : 'neutral'}>
+                    {cosmetic.slot}: {cosmetic.cosmeticKey}
+                  </StatusBadge>
+                ))
+              ) : (
+                <span className="muted">Todavia no hay cosmeticos desbloqueados para mostrar.</span>
+              )}
+            </div>
+          </section>
+
           <section className="character-quick-links">
             {quickLinks.map((link) => (
               <Link

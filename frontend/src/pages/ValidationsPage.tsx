@@ -70,10 +70,12 @@ export function ValidationsPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyActivityId, setBusyActivityId] = useState<number | null>(null);
+  const [typeFilter, setTypeFilter] = useState<'all' | 'structured' | 'free'>('all');
+  const [authorFilter, setAuthorFilter] = useState<string>('all');
   const viewer = getStoredUser();
   const viewerLoop = getViewerLoop(viewer?.roleKey);
 
-  const summary = useMemo(() => {
+  const baseSummary = useMemo(() => {
     const freeItems = items.filter((activity) => activity.isFreeActivity).length;
     return {
       total: items.length,
@@ -83,10 +85,43 @@ export function ValidationsPage() {
     };
   }, [items]);
 
+  const authorOptions = useMemo(
+    () => [...new Set(items.map((activity) => activity.authorDisplayName))].sort((left, right) => left.localeCompare(right)),
+    [items]
+  );
+
+  const filteredItems = useMemo(() => {
+    return items.filter((activity) => {
+      if (typeFilter === 'structured' && activity.isFreeActivity) {
+        return false;
+      }
+
+      if (typeFilter === 'free' && !activity.isFreeActivity) {
+        return false;
+      }
+
+      if (authorFilter !== 'all' && activity.authorDisplayName !== authorFilter) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [authorFilter, items, typeFilter]);
+
+  const summary = useMemo(() => {
+    const freeItems = filteredItems.filter((activity) => activity.isFreeActivity).length;
+    return {
+      total: filteredItems.length,
+      freeItems,
+      structuredItems: filteredItems.length - freeItems,
+      authors: new Set(filteredItems.map((activity) => activity.authorDisplayName)).size
+    };
+  }, [filteredItems]);
+
   const groups = useMemo(() => {
     const grouped = new Map<string, Activity[]>();
 
-    items.forEach((activity) => {
+    filteredItems.forEach((activity) => {
       const current = grouped.get(activity.authorDisplayName) ?? [];
       current.push(activity);
       grouped.set(activity.authorDisplayName, current);
@@ -107,7 +142,7 @@ export function ValidationsPage() {
         totalImpact
       };
     });
-  }, [adjustments, items]);
+  }, [adjustments, filteredItems]);
 
   async function load() {
     setLoading(true);
@@ -174,10 +209,61 @@ export function ValidationsPage() {
       {feedback ? <FeedbackBanner tone="success">{feedback}</FeedbackBanner> : null}
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       {!loading && !error ? <FeedbackBanner tone="info">{viewerLoop}</FeedbackBanner> : null}
+      {!loading && items.length > 0 ? (
+        <section className="panel validation-toolbar">
+          <div>
+            <span className="eyebrow">Vista de trabajo</span>
+            <strong>Filtra la cola sin tocar el backend</strong>
+            <p className="muted">Puedes quedarte solo con libres, estructuradas o con un autor concreto.</p>
+          </div>
+          <div className="validation-filter-row">
+            <button
+              className={`filter-chip${typeFilter === 'all' ? ' active' : ''}`}
+              type="button"
+              onClick={() => setTypeFilter('all')}
+            >
+              Todo ({baseSummary.total})
+            </button>
+            <button
+              className={`filter-chip${typeFilter === 'structured' ? ' active' : ''}`}
+              type="button"
+              onClick={() => setTypeFilter('structured')}
+            >
+              Estructuradas ({baseSummary.structuredItems})
+            </button>
+            <button
+              className={`filter-chip${typeFilter === 'free' ? ' active' : ''}`}
+              type="button"
+              onClick={() => setTypeFilter('free')}
+            >
+              Libres ({baseSummary.freeItems})
+            </button>
+          </div>
+          <div className="validation-filter-row">
+            <button
+              className={`filter-chip${authorFilter === 'all' ? ' active' : ''}`}
+              type="button"
+              onClick={() => setAuthorFilter('all')}
+            >
+              Todos los autores
+            </button>
+            {authorOptions.map((author) => (
+              <button
+                key={author}
+                className={`filter-chip${authorFilter === author ? ' active' : ''}`}
+                type="button"
+                onClick={() => setAuthorFilter(author)}
+              >
+                {author}
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
       {!loading ? (
         <section className="page-summary-grid">
-          <MetricCard variant="card" label="Pendientes totales" value={summary.total} description="Cola visible para este usuario" />
-          <MetricCard variant="card" label="Autores visibles" value={summary.authors} description="Titanes que requieren tu juicio" />
+          <MetricCard variant="card" label="Pendientes totales" value={summary.total} description="Vista actual de la cola" />
+          <MetricCard variant="card" label="Autores visibles" value={summary.authors} description="Autores tras aplicar filtros" />
           <MetricCard variant="card" label="Libres" value={summary.freeItems} description="Requieren ajuste manual" />
           <MetricCard variant="card" label="Estructuradas" value={summary.structuredItems} description="Pueden aprobarse con propuesta" />
         </section>
@@ -185,14 +271,18 @@ export function ValidationsPage() {
 
       {loading ? <LoadingState label="Cargando cola de validaciones..." /> : null}
 
-      {!loading && items.length === 0 ? (
+      {!loading && filteredItems.length === 0 ? (
         <EmptyState
-          title="No hay actividades pendientes."
-          description="Cuando otro usuario registre una actividad que puedas validar, aparecera aqui."
+          title={items.length === 0 ? 'No hay actividades pendientes.' : 'No hay resultados con estos filtros.'}
+          description={
+            items.length === 0
+              ? 'Cuando otro usuario registre una actividad que puedas validar, aparecera aqui.'
+              : 'Prueba a limpiar los filtros para volver a ver toda la cola.'
+          }
         />
       ) : null}
 
-      {!loading && items.length > 0 ? (
+      {!loading && filteredItems.length > 0 ? (
         <div className="validation-groups">
           {groups.map((group) => (
             <section className="panel validation-group" key={group.authorDisplayName}>

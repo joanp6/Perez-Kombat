@@ -673,6 +673,43 @@ textarea {
   flex-wrap: wrap;
 }
 
+.validation-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.validation-filter-row,
+.form-preset-strip,
+.character-cosmetic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-chip,
+.preset-chip {
+  border: 1px solid rgba(200, 134, 10, 0.18);
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: rgba(20, 12, 4, 0.72);
+  color: #c8a060;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.filter-chip:hover,
+.preset-chip:hover {
+  border-color: rgba(240, 168, 32, 0.32);
+  transform: translateY(-1px);
+}
+
+.filter-chip.active,
+.preset-chip.active {
+  background: linear-gradient(135deg, rgba(180, 90, 10, 0.9) 0%, rgba(140, 60, 6, 0.95) 100%);
+  color: #fff8e8;
+  border-color: rgba(240, 168, 32, 0.45);
+}
+
 .validation-adjust-panel {
   display: flex;
   flex-direction: column;
@@ -855,6 +892,35 @@ textarea {
   align-items: center;
   justify-content: center;
   min-height: 48px;
+}
+
+.dashboard-decision-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.dashboard-decision-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-decision-card h2 {
+  margin: 6px 0 0;
+  color: #f0a820;
+}
+
+.dashboard-decision-card p {
+  margin: 0;
+}
+
+.dashboard-decision-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
 }
 
 /* Dashboard sections */
@@ -1056,6 +1122,12 @@ textarea {
 }
 
 .character-quick-links {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.character-progression-grid {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -1515,6 +1587,12 @@ pre.inline-code {
   .challenge-card-meta {
     flex-direction: column;
     gap: 6px;
+  }
+
+  .validation-filter-row,
+  .form-preset-strip,
+  .character-cosmetic-list {
+    gap: 8px;
   }
 }
 

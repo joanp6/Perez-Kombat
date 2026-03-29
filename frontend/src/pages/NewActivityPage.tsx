@@ -46,6 +46,22 @@ function getValidationHint(roleKey?: RoleKey | null) {
   }
 }
 
+function getSuggestedPresets(roleKey?: RoleKey | null) {
+  const preferredKeys =
+    roleKey === 'small'
+      ? ['cardio:bici', 'habit:rutina', 'free:libre']
+      : roleKey === 'middle'
+        ? ['study:estudio', 'cardio:correr', 'free:libre']
+        : ['cardio:bici', 'study:estudio', 'free:libre'];
+
+  return preferredKeys
+    .map((key) => {
+      const [category, type] = key.split(':');
+      return presets.find((preset) => preset.category === category && preset.type === type) ?? null;
+    })
+    .filter((preset): preset is (typeof presets)[number] => Boolean(preset));
+}
+
 export function NewActivityPage() {
   const [category, setCategory] = useState('cardio');
   const [type, setType] = useState('bici');
@@ -62,12 +78,19 @@ export function NewActivityPage() {
   const generatedTitle = useMemo(() => `${type} ${amountValue} ${amountUnit}`.trim(), [type, amountValue, amountUnit]);
   const isFreeSelection = category === 'free';
   const validationHint = getValidationHint(user?.roleKey);
+  const suggestedPresets = useMemo(() => getSuggestedPresets(user?.roleKey), [user?.roleKey]);
 
   function syncPreset(nextCategory: string, nextType: string) {
     const found = presets.find((preset) => preset.category === nextCategory && preset.type === nextType);
     if (found) {
       setAmountUnit(found.amountUnit);
     }
+  }
+
+  function applyPreset(nextCategory: string, nextType: string) {
+    setCategory(nextCategory);
+    setType(nextType);
+    syncPreset(nextCategory, nextType);
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -146,6 +169,32 @@ export function NewActivityPage() {
 
           <section className="form-section">
             <div className="form-section-heading">
+              <span className="eyebrow">0. Accesos rapidos</span>
+              <strong>Presets utiles para este usuario</strong>
+            </div>
+            <div className="form-preset-strip">
+              {suggestedPresets.map((preset) => {
+                const isActive = category === preset.category && type === preset.type;
+
+                return (
+                  <button
+                    key={`${preset.category}:${preset.type}`}
+                    className={`preset-chip${isActive ? ' active' : ''}`}
+                    type="button"
+                    onClick={() => applyPreset(preset.category, preset.type)}
+                  >
+                    {preset.category} / {preset.type}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="muted">
+              Puedes usar estos atajos y luego ajustar intensidad, cantidad y comentario sin salir del flujo.
+            </p>
+          </section>
+
+          <section className="form-section">
+            <div className="form-section-heading">
               <span className="eyebrow">1. Tipo de actividad</span>
               <strong>Preset y naturaleza del alta</strong>
             </div>
@@ -156,9 +205,7 @@ export function NewActivityPage() {
                   value={`${category}:${type}`}
                   onChange={(event) => {
                     const [nextCategory, nextType] = event.target.value.split(':');
-                    setCategory(nextCategory);
-                    setType(nextType);
-                    syncPreset(nextCategory, nextType);
+                    applyPreset(nextCategory, nextType);
                   }}
                 >
                   {presets.map((preset) => (

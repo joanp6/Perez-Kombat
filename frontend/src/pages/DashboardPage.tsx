@@ -119,6 +119,67 @@ export function DashboardPage() {
     );
   }, [data]);
 
+  const hottestChallenge = useMemo(() => {
+    if (!data) {
+      return null;
+    }
+
+    return data.challenges
+      .map((challenge) => {
+        const progress = data.progress.find((item) => item.challengeId === challenge.id);
+        const progressValue = progress?.progressValue ?? 0;
+        const ratio = challenge.targetValue ? progressValue / challenge.targetValue : 0;
+
+        return {
+          challenge,
+          progress,
+          ratio,
+        };
+      })
+      .filter((item) => item.progress?.status !== 'completed')
+      .sort((left, right) => right.ratio - left.ratio)[0] ?? null;
+  }, [data]);
+
+  const nextAction = useMemo(() => {
+    if (!data) {
+      return null;
+    }
+
+    if (data.pendingItems.length > 0) {
+      return {
+        title: 'Tu siguiente mejor accion',
+        description: `Tienes ${data.pendingItems.length} validaciones esperando. Es el sitio donde mas desbloqueas avance ahora mismo.`,
+        ctaLabel: 'Abrir validaciones',
+        to: '/validations',
+      };
+    }
+
+    if (challengeSummary.closeToComplete > 0 && hottestChallenge) {
+      return {
+        title: 'Empuja el reto mas caliente',
+        description: `${hottestChallenge.challenge.title} esta cerca de cerrarse y te puede dar una subida rapida.`,
+        ctaLabel: 'Ver personaje',
+        to: '/character',
+      };
+    }
+
+    if (data.recentActivities.length === 0) {
+      return {
+        title: 'Abre el circuito con una hazana',
+        description: 'Todavia no hay actividad reciente. Registra una estructurada y activa el bucle con tu hermano.',
+        ctaLabel: 'Registrar actividad',
+        to: '/activities/new',
+      };
+    }
+
+    return {
+      title: 'Manten el ritmo',
+      description: 'La cola esta tranquila. Una actividad nueva te ayuda a seguir empujando nivel y retos.',
+      ctaLabel: 'Registrar otra actividad',
+      to: '/activities/new',
+    };
+  }, [challengeSummary.closeToComplete, data, hottestChallenge]);
+
   return (
     <>
       <SectionHeader
@@ -200,6 +261,51 @@ export function DashboardPage() {
               </Link>
             ))}
           </section>
+
+          {nextAction ? (
+            <section className="dashboard-decision-grid">
+              <article className="panel dashboard-decision-card">
+                <span className="eyebrow">Siguiente paso</span>
+                <h2>{nextAction.title}</h2>
+                <p className="muted">{nextAction.description}</p>
+                <div className="dashboard-decision-footer">
+                  <Link className="primary-button" to={nextAction.to}>
+                    {nextAction.ctaLabel}
+                  </Link>
+                </div>
+              </article>
+
+              <article className="panel dashboard-decision-card">
+                <span className="eyebrow">Reto prioritario</span>
+                <h2>{hottestChallenge?.challenge.title ?? 'Sin urgencias ahora mismo'}</h2>
+                <p className="muted">
+                  {hottestChallenge
+                    ? `${Math.round(hottestChallenge.ratio * 100)}% completado. Una actividad mas puede acercarte al cierre.`
+                    : 'No hay ningun reto especialmente caliente en este momento.'}
+                </p>
+                <div className="dashboard-decision-footer">
+                  <StatusBadge tone={hottestChallenge ? 'pending' : 'completed'}>
+                    {hottestChallenge ? 'merece foco' : 'ritmo estable'}
+                  </StatusBadge>
+                </div>
+              </article>
+
+              <article className="panel dashboard-decision-card">
+                <span className="eyebrow">Ultimo registro</span>
+                <h2>{data.recentActivities[0]?.title ?? 'Sin actividad reciente'}</h2>
+                <p className="muted">
+                  {data.recentActivities[0]
+                    ? `${getActivityStatusLabel(data.recentActivities[0].status)} | ${data.recentActivities[0].activityDate}`
+                    : 'Cuando registres una actividad, aparecera aqui como referencia rapida.'}
+                </p>
+                <div className="dashboard-decision-footer">
+                  <Link className="ghost-button" to="/history">
+                    Abrir historial
+                  </Link>
+                </div>
+              </article>
+            </section>
+          ) : null}
 
           <section className="page-summary-grid">
             <MetricCard
