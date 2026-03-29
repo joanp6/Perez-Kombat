@@ -132,7 +132,7 @@ export function CharacterPage() {
 
   const challengeSummary = useMemo(() => {
     if (!data) {
-      return { active: 0, closeToComplete: 0, completed: 0 };
+      return { active: 0, closeToComplete: 0 };
     }
 
     return data.challenges.reduce(
@@ -142,15 +142,13 @@ export function CharacterPage() {
         const pct = challenge.targetValue ? progressValue / challenge.targetValue : 0;
 
         summary.active += 1;
-        if (current?.status === 'completed') {
-          summary.completed += 1;
-        } else if (pct >= 0.6) {
+        if (current?.status !== 'completed' && pct >= 0.6) {
           summary.closeToComplete += 1;
         }
 
         return summary;
       },
-      { active: 0, closeToComplete: 0, completed: 0 }
+      { active: 0, closeToComplete: 0 }
     );
   }, [data]);
 
@@ -199,7 +197,7 @@ export function CharacterPage() {
     <>
       <SectionHeader
         title="Personaje"
-        description="Hoja del Titan actual: progreso, atributos, ritmo de mejora y retos que empujan la siguiente subida."
+        description="Hoja del Titan actual: progreso, atributos y retos que empujan la siguiente subida."
         actions={
           <>
             <Link className="primary-button" to="/activities/new">
@@ -216,7 +214,7 @@ export function CharacterPage() {
 
       {!loading && !error && data ? (
         <>
-          <section className="panel character-hero">
+          <section className="panel character-hero page-focus-hero">
             <div className="character-hero-main">
               <div className="character-identity">
                 {characterPortrait ? (
@@ -231,17 +229,17 @@ export function CharacterPage() {
                   <p className="muted">
                     {user?.displayName ?? 'Jugador'} | {getRoleLabel(user?.roleKey)} | etapa {data.character.avatarStage}
                   </p>
-                <div className="inline-actions">
-                  <StatusBadge tone="approved">Nivel {data.character.level}</StatusBadge>
-                  <StatusBadge tone={challengeSummary.closeToComplete ? 'pending' : 'completed'}>
-                    {challengeSummary.closeToComplete
-                      ? `${challengeSummary.closeToComplete} retos calientes`
-                      : 'ritmo estable'}
-                  </StatusBadge>
-                  <StatusBadge tone="adjusted">loop con {counterpartName}</StatusBadge>
+                  <div className="inline-actions">
+                    <StatusBadge tone="approved">Nivel {data.character.level}</StatusBadge>
+                    <StatusBadge tone={challengeSummary.closeToComplete ? 'pending' : 'completed'}>
+                      {challengeSummary.closeToComplete
+                        ? `${challengeSummary.closeToComplete} retos calientes`
+                        : 'ritmo estable'}
+                    </StatusBadge>
+                    <StatusBadge tone="adjusted">loop con {counterpartName}</StatusBadge>
+                  </div>
                 </div>
               </div>
-            </div>
 
               {levelSummary ? (
                 <div className="dashboard-progress-block">
@@ -257,21 +255,22 @@ export function CharacterPage() {
                 </div>
               ) : null}
 
-              <div className="character-hero-notes">
-                <div className="panel character-note-card">
-                  <span className="eyebrow">Circuito principal</span>
-                  <strong>{roleSummary.loop}</strong>
-                  <p className="muted">{roleSummary.duel}</p>
-                </div>
-                <div className="panel character-note-card">
-                  <span className="eyebrow">Atributo dominante</span>
-                  <strong>{statInsights?.strongest.label ?? 'Sin datos'}</strong>
-                  <p className="muted">
-                    {statInsights
-                      ? `Tu punto mas alto ahora mismo es ${statInsights.strongest.label.toLowerCase()} (${statInsights.strongest.value}).`
-                      : 'Sin lectura disponible.'}
-                  </p>
-                </div>
+              <div className="page-focus-note">
+                <span className="eyebrow">Circuito principal</span>
+                <strong>{roleSummary.loop}</strong>
+                <p className="muted">{roleSummary.duel}</p>
+              </div>
+
+              <div className="page-focus-footer">
+                {quickLinks.map((link) => (
+                  <Link
+                    key={link.to}
+                    className={link.tone === 'primary' ? 'primary-button' : link.tone === 'secondary' ? 'secondary-button' : 'ghost-button'}
+                    to={link.to}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
               </div>
             </div>
 
@@ -285,12 +284,12 @@ export function CharacterPage() {
           <section className="panel character-panel">
             <div className="dashboard-section-header">
               <div>
-                <h2>Progreso visual</h2>
-                <p className="muted">Etapa actual del avatar, siguiente hito visible y lectura de carga visual del personaje.</p>
+                <h2>Progreso y equipo</h2>
+                <p className="muted">Las cuatro lecturas que mejor resumen el estado del personaje.</p>
               </div>
               <StatusBadge tone="completed">Etapa {data.character.avatarStage}</StatusBadge>
             </div>
-            <div className="character-progression-grid">
+            <div className="page-inline-metrics">
               <MetricCard
                 variant="card"
                 label="Etapa visual"
@@ -353,79 +352,25 @@ export function CharacterPage() {
             </div>
           </section>
 
-          <section className="character-quick-links">
-            {quickLinks.map((link) => (
-              <Link
-                key={link.to}
-                className={`dashboard-quick-link ${
-                  link.tone === 'primary' ? 'primary-button' : link.tone === 'secondary' ? 'secondary-button' : 'ghost-button'
-                }`}
-                to={link.to}
-              >
-                {link.label}
-              </Link>
-            ))}
+          <section className="panel character-panel">
+            <div className="dashboard-section-header">
+              <div>
+                <h2>Atributos</h2>
+                <p className="muted">Lectura rapida del estado actual y del margen de mejora del personaje.</p>
+              </div>
+              {statInsights ? (
+                <StatusBadge tone="approved">
+                  mejor {statInsights.strongest.label.toLowerCase()} | a vigilar {statInsights.weakest.label.toLowerCase()}
+                </StatusBadge>
+              ) : null}
+            </div>
+            <div className="grid stats">
+              <StatBar label="Fisico" value={data.character.physicalStat} variant="physical" description="Fuerza y potencia aplicada" />
+              <StatBar label="Resistencia" value={data.character.enduranceStat} variant="endurance" description="Capacidad de sostener el esfuerzo" />
+              <StatBar label="Inteligencia" value={data.character.intelligenceStat} variant="intelligence" description="Aprendizaje y estudio" />
+              <StatBar label="Disciplina" value={data.character.disciplineStat} variant="discipline" description="Constancia y habitos" />
+            </div>
           </section>
-
-          <div className="grid two-columns">
-            <section className="panel character-panel">
-              <div className="dashboard-section-header">
-                <div>
-                  <h2>Atributos</h2>
-                  <p className="muted">Lectura rapida del estado actual y del margen de mejora del personaje.</p>
-                </div>
-              </div>
-              <div className="grid stats">
-                <StatBar label="Fisico" value={data.character.physicalStat} variant="physical" description="Fuerza y potencia aplicada" />
-                <StatBar label="Resistencia" value={data.character.enduranceStat} variant="endurance" description="Capacidad de sostener el esfuerzo" />
-                <StatBar label="Inteligencia" value={data.character.intelligenceStat} variant="intelligence" description="Aprendizaje y estudio" />
-                <StatBar label="Disciplina" value={data.character.disciplineStat} variant="discipline" description="Constancia y habitos" />
-              </div>
-            </section>
-
-            <section className="panel character-panel">
-              <div className="dashboard-section-header">
-                <div>
-                  <h2>Lectura tactica</h2>
-                  <p className="muted">Resumen corto del momento actual del Titan dentro del bucle del MVP.</p>
-                </div>
-              </div>
-              <div className="detail-list">
-                <MetricCard
-                  variant="card"
-                  label="Subida siguiente"
-                  value={levelSummary ? `${levelSummary.xpToNextLevel} XP` : 'Sin datos'}
-                  description={levelSummary ? `Objetivo inmediato: nivel ${data.character.level + 1}` : 'Sin lectura disponible'}
-                />
-                <MetricCard
-                  variant="card"
-                  label="Retos completados"
-                  value={challengeSummary.completed}
-                  description="Objetivos ya cerrados en este ciclo"
-                />
-                <MetricCard
-                  variant="card"
-                  label="Reto mas caliente"
-                  value={closestChallenge?.challenge.title ?? 'Sin foco inmediato'}
-                  description={
-                    closestChallenge
-                      ? `${Math.round(closestChallenge.ratio * 100)}% completado | bonus ${closestChallenge.challenge.bonusStatXp} XP`
-                      : 'No hay ningun reto a punto de cerrarse'
-                  }
-                />
-                <MetricCard
-                  variant="card"
-                  label="Cosmeticos desbloqueados"
-                  value={data.character.cosmetics.length}
-                  description={
-                    data.character.cosmetics.length
-                      ? data.character.cosmetics.map((cosmetic) => cosmetic.cosmeticKey).join(', ')
-                      : 'Todavia no hay cosmeticos desbloqueados.'
-                  }
-                />
-              </div>
-            </section>
-          </div>
 
           <section className="panel character-panel">
             <div className="dashboard-section-header">

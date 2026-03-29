@@ -272,7 +272,7 @@ export function DashboardPage() {
     <>
       <SectionHeader
         title="Arena"
-        description="Tu estado actual en la batalla. Registra hazanas, valida a tus rivales y sube en el ranking."
+        description="Tu punto de entrada al circuito del MVP: que toca hacer ahora y donde esta el siguiente avance."
         actions={
           <>
             <Link className="primary-button" to="/activities/new">
@@ -299,7 +299,7 @@ export function DashboardPage() {
 
       {!loading && !error && data ? (
         <>
-          <section className="panel dashboard-hero">
+          <section className="panel dashboard-hero page-focus-hero">
             <div className={`dashboard-hero-intro${characterFullBody ? ' has-character-art' : ''}`}>
               {characterFullBody ? (
                 <div className="dashboard-hero-art">
@@ -308,7 +308,7 @@ export function DashboardPage() {
               ) : null}
 
               <div className="dashboard-hero-main">
-                <span className="eyebrow">Titan activo</span>
+                <span className="eyebrow">Centro de mando</span>
                 <h2>{data.character.name}</h2>
                 <p className="muted" style={{ marginBottom: '12px' }}>
                   {user?.displayName ?? 'Jugador'} | {getRoleLabel(user?.roleKey)} | Etapa {data.character.avatarStage}
@@ -322,24 +322,15 @@ export function DashboardPage() {
                     <StatusBadge tone="adjusted">circuito con {counterpartName}</StatusBadge>
                   ) : null}
                 </div>
-              </div>
-            </div>
 
-            <div className="dashboard-hero-side">
-              <MetricCard
-                variant="card"
-                label="Nivel"
-                value={data.character.level}
-                description={`${data.character.totalXp} XP acumulados`}
-              />
-              <MetricCard
-                variant="card"
-                label="Validaciones pendientes"
-                value={data.pendingItems.length}
-                description={
-                  data.pendingItems.length ? 'Hay actividades esperando tu juicio.' : 'Sin pendientes ahora mismo.'
-                }
-              />
+                {nextAction ? (
+                  <div className="page-focus-note">
+                    <span className="eyebrow">Haz esto ahora</span>
+                    <strong>{nextAction.title}</strong>
+                    <p className="muted">{nextAction.description}</p>
+                  </div>
+                ) : null}
+              </div>
             </div>
 
             {levelSummary ? (
@@ -356,57 +347,70 @@ export function DashboardPage() {
                 </div>
               </div>
             ) : null}
+            <div className="page-focus-side">
+              <MetricCard
+                variant="card"
+                label="Nivel"
+                value={data.character.level}
+                description={`${data.character.totalXp} XP acumulados`}
+              />
+              <MetricCard
+                variant="card"
+                label="Pendientes"
+                value={data.pendingItems.length}
+                description={
+                  data.pendingItems.length ? 'Hay actividades esperando tu juicio.' : 'Sin pendientes ahora mismo.'
+                }
+              />
+              <MetricCard
+                variant="card"
+                label="Reto caliente"
+                value={hottestChallenge?.challenge.title ?? 'Sin foco urgente'}
+                description={
+                  hottestChallenge
+                    ? `${Math.round(hottestChallenge.ratio * 100)}% completado`
+                    : 'Ningun reto esta cerca de cerrarse.'
+                }
+              />
+            </div>
+
+            <div className="page-focus-footer">
+              {nextAction ? (
+                <Link className="primary-button" to={nextAction.to}>
+                  {nextAction.ctaLabel}
+                </Link>
+              ) : null}
+              {quickLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  className={link.tone === 'secondary' ? 'secondary-button' : 'ghost-button'}
+                  to={link.to}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
           </section>
 
-          <section className="dashboard-quick-links">
-            {quickLinks.map((link) => (
-              <Link
-                key={link.to}
-                className={`dashboard-quick-link ${
-                  link.tone === 'primary' ? 'primary-button' : link.tone === 'secondary' ? 'secondary-button' : 'ghost-button'
-                }`}
-                to={link.to}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </section>
-
-          {nextAction ? (
-            <section className="dashboard-decision-grid">
-              <article className="panel dashboard-decision-card">
-                <span className="eyebrow">Haz esto ahora</span>
-                <h2>{nextAction.title}</h2>
-                <p className="muted">{nextAction.description}</p>
-                <div className="dashboard-decision-footer">
-                  <Link className="primary-button" to={nextAction.to}>
-                    {nextAction.ctaLabel}
-                  </Link>
-                </div>
-              </article>
-
-              {riskSignal || likelyResolution ? (
-                <article className="panel dashboard-decision-card">
-                  <span className="eyebrow">Estado del circuito</span>
-                  <h2>{riskSignal?.title ?? likelyResolution?.title}</h2>
-                  <p className="muted">{riskSignal?.description ?? likelyResolution?.description}</p>
+          {riskSignal || likelyResolution ? (
+            <section className="page-inline-metrics">
+              {riskSignal ? (
+                <article className="panel compact-context-card">
+                  <span className="eyebrow">Riesgo actual</span>
+                  <strong>{riskSignal.title}</strong>
+                  <p className="muted">{riskSignal.description}</p>
                   <div className="dashboard-decision-notes">
-                    {riskSignal ? <StatusBadge tone={riskSignal.tone}>{riskSignal.badge}</StatusBadge> : null}
-                    {likelyResolution ? (
-                      <StatusBadge tone={likelyResolution.tone}>{likelyResolution.badge}</StatusBadge>
-                    ) : null}
+                    <StatusBadge tone={riskSignal.tone}>{riskSignal.badge}</StatusBadge>
                   </div>
-                  <div className="dashboard-decision-footer">
-                    {riskSignal ? (
-                      <Link className="ghost-button" to={riskSignal.to}>
-                        {riskSignal.ctaLabel}
-                      </Link>
-                    ) : null}
-                    {likelyResolution ? (
-                      <Link className="ghost-button" to={likelyResolution.to}>
-                        {likelyResolution.ctaLabel}
-                      </Link>
-                    ) : null}
+                </article>
+              ) : null}
+              {likelyResolution ? (
+                <article className="panel compact-context-card">
+                  <span className="eyebrow">Siguiente cierre probable</span>
+                  <strong>{likelyResolution.title}</strong>
+                  <p className="muted">{likelyResolution.description}</p>
+                  <div className="dashboard-decision-notes">
+                    <StatusBadge tone={likelyResolution.tone}>{likelyResolution.badge}</StatusBadge>
                   </div>
                 </article>
               ) : null}

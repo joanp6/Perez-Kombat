@@ -150,7 +150,7 @@ export function NewActivityPage() {
     <>
       <SectionHeader
         title="Registrar actividad"
-        description="Formulario principal para crear actividades del MVP sin tocar el contrato real del backend."
+        description="Alta principal del MVP: elegir un preset claro, completar los datos base y dejar contexto solo si hace falta."
         actions={
           <>
             <Link className="primary-button" to="/validations">
@@ -166,21 +166,33 @@ export function NewActivityPage() {
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       {!error ? <FeedbackBanner tone="info">{validationHint}</FeedbackBanner> : null}
 
-      <section className="form-flow-preview">
-        <article className="panel form-flow-card">
-          <span className="eyebrow">Paso 1</span>
-          <strong>Tu registras</strong>
-          <p className="muted">{generatedTitle} entrara en el backend con fecha {activityDate} e intensidad {getIntensityLabel(intensity).toLowerCase()}.</p>
-        </article>
-        <article className="panel form-flow-card">
-          <span className="eyebrow">Paso 2</span>
-          <strong>{reviewerLabel} suele validar</strong>
+      <section className="panel page-focus-hero">
+        <div className="page-focus-main">
+          <span className="eyebrow">Registro actual</span>
+          <h2>{generatedTitle}</h2>
           <p className="muted">
+            {generatedTitle} entrara con fecha {activityDate} e intensidad {getIntensityLabel(intensity).toLowerCase()}.
+            {' '}
             {isFreeSelection
-              ? `${reviewerLabel} la vera como libre y necesitara ajustar XP manualmente.`
-              : `${reviewerLabel} la vera con propuesta automatica lista para approve.`}
+              ? `Despues ${reviewerLabel} tendra que ajustarla manualmente.`
+              : `Despues ${reviewerLabel} la vera con propuesta automatica lista para approve.`}
           </p>
-        </article>
+          <div className="inline-actions">
+            <StatusBadge tone={isFreeSelection ? 'adjusted' : 'approved'}>
+              {isFreeSelection ? 'ruta adjust' : 'ruta approve'}
+            </StatusBadge>
+            <StatusBadge tone="pending">{getIntensityLabel(intensity)}</StatusBadge>
+          </div>
+        </div>
+        <div className="page-focus-side">
+          <MetricCard variant="card" label="Validador probable" value={reviewerLabel} description="Segun el circuito actual del MVP" />
+          <MetricCard
+            variant="card"
+            label="Formato"
+            value={`${amountValue} ${amountUnit}`}
+            description={`Fecha ${activityDate}`}
+          />
+        </div>
       </section>
 
       <div className="grid two-columns form-shell">
@@ -189,7 +201,7 @@ export function NewActivityPage() {
             <div>
               <span className="eyebrow">Alta de actividad</span>
               <h2>{generatedTitle}</h2>
-              <p className="muted">Selecciona el preset, ajusta los datos base y deja un comentario si aporta contexto.</p>
+              <p className="muted">Selecciona el preset, ajusta los datos base y anade contexto solo si aporta algo al cierre.</p>
             </div>
             <div className="inline-actions">
               <StatusBadge tone={isFreeSelection ? 'adjusted' : 'approved'}>
@@ -203,7 +215,7 @@ export function NewActivityPage() {
 
           <section className="form-section">
             <div className="form-section-heading">
-              <span className="eyebrow">0. Accesos rapidos</span>
+              <span className="eyebrow">Presets utiles</span>
               <strong>Presets utiles para este usuario</strong>
             </div>
             <div className="form-preset-strip">
@@ -229,7 +241,7 @@ export function NewActivityPage() {
 
           <section className="form-section">
             <div className="form-section-heading">
-              <span className="eyebrow">1. Tipo de actividad</span>
+              <span className="eyebrow">Tipo de actividad</span>
               <strong>Preset y naturaleza del alta</strong>
             </div>
             <div className="form-grid">
@@ -249,7 +261,7 @@ export function NewActivityPage() {
                   ))}
                 </select>
                 <span className="field-hint">
-                  Usa `free / libre` cuando no encaje en una actividad estructurada del MVP.
+                  Usa `free / libre` solo cuando ningun preset estructurado represente bien la actividad.
                 </span>
               </label>
               <label>
@@ -259,7 +271,7 @@ export function NewActivityPage() {
                   <option value="medium">Media</option>
                   <option value="high">Alta</option>
                 </select>
-                <span className="field-hint">La intensidad forma parte del payload canonico aunque el MVP no cambie reglas por ella.</span>
+                <span className="field-hint">Se guarda en el payload y ayuda a leer mejor el contexto en validacion.</span>
               </label>
             </div>
             <div className="panel form-inline-note">
@@ -270,36 +282,36 @@ export function NewActivityPage() {
 
           <section className="form-section">
             <div className="form-section-heading">
-              <span className="eyebrow">2. Datos base</span>
+              <span className="eyebrow">Datos base</span>
               <strong>Cantidad, unidad y fecha</strong>
             </div>
             <div className="form-grid">
               <label>
                 Cantidad
                 <input type="number" min="1" value={amountValue} onChange={(event) => setAmountValue(Number(event.target.value))} />
-                <span className="field-hint">Usa un valor simple y realista para la demo.</span>
+                <span className="field-hint">Usa un valor simple y realista.</span>
               </label>
               <label>
                 Unidad fija
                 <input className="readonly-input" value={amountUnit} readOnly />
-                <span className="field-hint">Se envia en el payload, pero en esta demo queda fijada por el preset para evitar ruido en el alta.</span>
+                <span className="field-hint">Queda fijada por el preset para evitar ruido innecesario en el alta.</span>
               </label>
               <label>
                 Fecha de actividad
                 <input type="date" value={activityDate} onChange={(event) => setActivityDate(event.target.value)} />
-                <span className="field-hint">Se usa para historial y calculo de retos activos.</span>
+                <span className="field-hint">Se usa en historial y retos.</span>
               </label>
               <label>
                 Titulo autogenerado
                 <input className="readonly-input" value={generatedTitle} readOnly />
-                <span className="field-hint">Se deriva de tipo, cantidad y unidad para mantener el alta rapida.</span>
+                <span className="field-hint">Se genera con el tipo y la cantidad para mantener el alta rapida.</span>
               </label>
             </div>
           </section>
 
           <section className="form-section">
             <div className="form-section-heading">
-              <span className="eyebrow">3. Contexto opcional</span>
+              <span className="eyebrow">Contexto opcional</span>
               <strong>Comentario visible para validacion</strong>
             </div>
             <label>
@@ -324,13 +336,7 @@ export function NewActivityPage() {
           <div className="detail-list">
             <MetricCard
               variant="card"
-              label="Titulo final"
-              value={generatedTitle}
-              description={`${category}/${type}`}
-            />
-            <MetricCard
-              variant="card"
-              label="Resolucion esperada"
+              label="Ruta esperada"
               value={isFreeSelection ? 'Ajuste manual' : 'Approve con propuesta'}
               description={
                 isFreeSelection
@@ -340,9 +346,9 @@ export function NewActivityPage() {
             />
             <MetricCard
               variant="card"
-              label="Payload base"
-              value={`${amountValue} ${amountUnit}`}
-              description={`Intensidad ${getIntensityLabel(intensity)} | Fecha ${activityDate}`}
+              label="Validador probable"
+              value={reviewerLabel}
+              description={`Intensidad ${getIntensityLabel(intensity)} | ${category}/${type}`}
             />
           </div>
           <div className="panel form-note">

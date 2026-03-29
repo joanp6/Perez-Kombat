@@ -72,7 +72,7 @@ export function HistoryPage() {
     <>
       <SectionHeader
         title="Historial"
-        description="Cierres del MVP ya resueltos: estado final, XP aplicado, stats resultantes y comentario del validador."
+        description="Cierres ya resueltos del MVP: que se aplico, con que estado y con que comentario final."
         actions={
           <>
             <Link className="primary-button" to="/activities/new">
@@ -86,24 +86,6 @@ export function HistoryPage() {
       />
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       {loading ? <LoadingState label="Cargando historial..." /> : null}
-
-      {!loading && !error ? (
-        <section className="page-summary-grid">
-          <MetricCard variant="card" label="Registros" value={filteredSummary.total} description="Actividades visibles en esta vista" />
-          <MetricCard
-            variant="card"
-            label="XP aplicado"
-            value={filteredSummary.totalGeneralXp}
-            description="XP general visible con los filtros actuales"
-          />
-          <MetricCard
-            variant="card"
-            label="Estado visible"
-            value={`${filteredSummary.approved} / ${filteredSummary.adjusted}`}
-            description={`${filteredSummary.rejected} rechazadas`}
-          />
-        </section>
-      ) : null}
 
       {!loading && !error && items.length > 0 ? (
         <section className="panel history-toolbar">
@@ -164,37 +146,33 @@ export function HistoryPage() {
 
       {!loading && !error && filteredItems.length > 0 ? (
         <>
-          <section className="panel history-hero-card">
-            <div className="history-hero-copy">
+          <section className="panel page-focus-hero">
+            <div className="page-focus-main">
               <span className="eyebrow">Ultimo cierre</span>
               <h2>{filteredSummary.latest?.title}</h2>
               <p className="muted">
                 {filteredSummary.latest?.activityDate} | {filteredSummary.latest?.category}/{filteredSummary.latest?.type}
               </p>
+              <div className="inline-actions">
+                {filteredSummary.latest ? (
+                  <StatusBadge tone={filteredSummary.latest.status}>
+                    {getActivityStatusLabel(filteredSummary.latest.status)}
+                  </StatusBadge>
+                ) : null}
+                <StatusBadge tone="completed">{filteredSummary.totalStatXp} XP de stats</StatusBadge>
+              </div>
+              <div className="page-focus-note">
+                <span className="eyebrow">Comentario final</span>
+                <strong>{filteredSummary.latest?.validatorComment ?? 'Sin comentario del validador.'}</strong>
+                <p className="muted">Este es el ultimo mensaje que ha quedado consolidado en el historial visible.</p>
+              </div>
             </div>
-            <div className="record-card-badges">
-              {filteredSummary.latest ? (
-                <StatusBadge tone={filteredSummary.latest.status}>
-                  {getActivityStatusLabel(filteredSummary.latest.status)}
-                </StatusBadge>
-              ) : null}
-              <StatusBadge tone="completed">{filteredSummary.totalStatXp} XP de stats</StatusBadge>
+            <div className="page-focus-side">
+              <MetricCard variant="card" label="Registros" value={filteredSummary.total} description="Entradas visibles con los filtros actuales" />
+              <MetricCard variant="card" label="XP aplicado" value={filteredSummary.totalGeneralXp} description="XP general acumulado en esta vista" />
+              <MetricCard variant="card" label="Estado visible" value={`${filteredSummary.approved} / ${filteredSummary.adjusted}`} description={`${filteredSummary.rejected} rechazadas`} />
             </div>
-            <div className="detail-list">
-              <MetricCard
-                variant="card"
-                label="XP final"
-                value={`${filteredSummary.latest?.finalGeneralXp ?? 0} XP`}
-                description="Resultado general aplicado"
-              />
-              <MetricCard
-                variant="card"
-                label="Comentario"
-                value={filteredSummary.latest?.validatorComment ?? 'Sin comentario'}
-                description="Ultimo mensaje del validador"
-              />
-            </div>
-            <div className="history-context-actions">
+            <div className="page-focus-footer">
               <Link className="primary-button" to="/activities/new">
                 Registrar otra actividad
               </Link>
@@ -211,8 +189,8 @@ export function HistoryPage() {
             <div className="table-shell-header">
               <div>
                 <span className="eyebrow">Timeline</span>
-                <h2>Secuencia de cierres</h2>
-                <p className="muted">Lectura rapida de los ultimos hitos aplicados al personaje.</p>
+                <h2>Secuencia reciente</h2>
+                <p className="muted">Los ultimos hitos aplicados al personaje, leidos como una secuencia clara.</p>
               </div>
               <StatusBadge tone="adjusted">{timelineItems.length} hitos</StatusBadge>
             </div>
@@ -245,8 +223,8 @@ export function HistoryPage() {
             <div className="table-shell-header">
               <div>
                 <span className="eyebrow">Registro historico</span>
-                <h2>Historial completo</h2>
-                <p className="muted">Consulta el estado final, el XP aplicado y el comentario del validador.</p>
+                <h2>Archivo completo</h2>
+                <p className="muted">Consulta estado final, XP aplicado y comentario del validador sin salir de la vista.</p>
               </div>
               <StatusBadge tone="completed">{items.length} entradas</StatusBadge>
             </div>

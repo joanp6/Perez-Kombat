@@ -84,7 +84,6 @@ export function ValidationsPage() {
       total: items.length,
       freeItems,
       structuredItems: items.length - freeItems,
-      authors: new Set(items.map((activity) => activity.authorDisplayName)).size,
       highIntensity: items.filter((activity) => activity.intensity === 'high').length,
       mediumIntensity: items.filter((activity) => activity.intensity === 'medium').length,
       lowIntensity: items.filter((activity) => activity.intensity === 'low').length,
@@ -252,7 +251,7 @@ export function ValidationsPage() {
     <>
       <SectionHeader
         title="Validaciones"
-        description="Cola de cierre del MVP: aprobar estructuradas, ajustar libres y rechazar cuando no haya evidencia suficiente."
+        description="Mesa de trabajo del MVP: resolver la cola sin perder tiempo ni contexto."
         actions={
           <>
             <Link className="primary-button" to="/history">
@@ -267,97 +266,105 @@ export function ValidationsPage() {
       {feedback ? <FeedbackBanner tone="success">{feedback}</FeedbackBanner> : null}
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       {!loading && !error ? <FeedbackBanner tone="info">{viewerLoop}</FeedbackBanner> : null}
-      {!loading && items.length > 0 ? (
-        <section className="panel validation-toolbar">
-          <div>
-            <span className="eyebrow">Vista de trabajo</span>
-            <strong>Filtra la cola sin tocar el backend</strong>
-            <p className="muted">Puedes quedarte por ruta de cierre, intensidad o autor para resolver mas rapido.</p>
-          </div>
-          <div className="validation-filter-row">
-            <button
-              className={`filter-chip${routeFilter === 'all' ? ' active' : ''}`}
-              type="button"
-              onClick={() => setRouteFilter('all')}
-            >
-              Todo ({baseSummary.total})
-            </button>
-            <button
-              className={`filter-chip${routeFilter === 'approve' ? ' active' : ''}`}
-              type="button"
-              onClick={() => setRouteFilter('approve')}
-            >
-              Ruta approve ({baseSummary.structuredItems})
-            </button>
-            <button
-              className={`filter-chip${routeFilter === 'adjust' ? ' active' : ''}`}
-              type="button"
-              onClick={() => setRouteFilter('adjust')}
-            >
-              Ruta adjust ({baseSummary.freeItems})
-            </button>
-          </div>
-          <div className="validation-filter-row">
-            <button
-              className={`filter-chip${intensityFilter === 'all' ? ' active' : ''}`}
-              type="button"
-              onClick={() => setIntensityFilter('all')}
-            >
-              Intensidad total
-            </button>
-            <button
-              className={`filter-chip${intensityFilter === 'high' ? ' active' : ''}`}
-              type="button"
-              onClick={() => setIntensityFilter('high')}
-            >
-              Alta ({baseSummary.highIntensity})
-            </button>
-            <button
-              className={`filter-chip${intensityFilter === 'medium' ? ' active' : ''}`}
-              type="button"
-              onClick={() => setIntensityFilter('medium')}
-            >
-              Media ({baseSummary.mediumIntensity})
-            </button>
-            <button
-              className={`filter-chip${intensityFilter === 'low' ? ' active' : ''}`}
-              type="button"
-              onClick={() => setIntensityFilter('low')}
-            >
-              Baja ({baseSummary.lowIntensity})
-            </button>
-          </div>
-          <div className="validation-filter-row">
-            <button
-              className={`filter-chip${authorFilter === 'all' ? ' active' : ''}`}
-              type="button"
-              onClick={() => setAuthorFilter('all')}
-            >
-              Todos los autores
-            </button>
-            {authorOptions.map((author) => (
-              <button
-                key={author}
-                className={`filter-chip${authorFilter === author ? ' active' : ''}`}
-                type="button"
-                onClick={() => setAuthorFilter(author)}
-              >
-                {author}
-              </button>
-            ))}
-          </div>
-        </section>
-      ) : null}
       {!loading ? (
-        <section className="page-summary-grid">
-          <MetricCard variant="card" label="Pendientes totales" value={summary.total} description="Vista actual de la cola" />
-          <MetricCard
-            variant="card"
-            label="Ruta dominante"
-            value={summary.freeItems > summary.structuredItems ? 'adjust' : 'approve'}
-            description={`${summary.freeItems} libres | ${summary.structuredItems} estructuradas`}
-          />
-          <MetricCard variant="card" label="Impacto editable" value={`${summary.manualImpact} XP`} description="Suma visible del impacto potencial tras filtros" />
+        <section className="panel page-focus-hero">
+          <div className="page-focus-main">
+            <span className="eyebrow">Cola actual</span>
+            <h2>{summary.total ? `${summary.total} pendientes visibles` : 'Cola despejada'}</h2>
+            <p className="muted">
+              {summary.total
+                ? `La ruta dominante ahora mismo es ${summary.freeItems > summary.structuredItems ? 'adjust' : 'approve'} y el impacto editable visible suma ${summary.manualImpact} XP.`
+                : 'Cuando aparezcan actividades que puedas cerrar, esta zona te dira por donde empezar.'}
+            </p>
+            <div className="inline-actions">
+              <StatusBadge tone="pending">{summary.total} pendientes</StatusBadge>
+              <StatusBadge tone={summary.freeItems ? 'adjusted' : 'completed'}>
+                {summary.freeItems ? `${summary.freeItems} libres` : 'sin ajustes manuales'}
+              </StatusBadge>
+              <StatusBadge tone="approved">{summary.structuredItems} estructuradas</StatusBadge>
+            </div>
+          </div>
+          <div className="page-focus-side">
+            <MetricCard variant="card" label="Ruta dominante" value={summary.freeItems > summary.structuredItems ? 'adjust' : 'approve'} description={`${summary.freeItems} libres | ${summary.structuredItems} estructuradas`} />
+            <MetricCard variant="card" label="Impacto editable" value={`${summary.manualImpact} XP`} description="Suma visible del impacto potencial" />
+            <MetricCard variant="card" label="Autores" value={summary.authors || 0} description="Autores visibles con los filtros actuales" />
+          </div>
+          {items.length > 0 ? (
+            <div className="page-focus-footer page-focus-footer-stack">
+              <div className="validation-filter-row">
+                <button
+                  className={`filter-chip${routeFilter === 'all' ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => setRouteFilter('all')}
+                >
+                  Todo ({baseSummary.total})
+                </button>
+                <button
+                  className={`filter-chip${routeFilter === 'approve' ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => setRouteFilter('approve')}
+                >
+                  Approve ({baseSummary.structuredItems})
+                </button>
+                <button
+                  className={`filter-chip${routeFilter === 'adjust' ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => setRouteFilter('adjust')}
+                >
+                  Adjust ({baseSummary.freeItems})
+                </button>
+              </div>
+              <div className="validation-filter-row">
+                <button
+                  className={`filter-chip${intensityFilter === 'all' ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => setIntensityFilter('all')}
+                >
+                  Todas las intensidades
+                </button>
+                <button
+                  className={`filter-chip${intensityFilter === 'high' ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => setIntensityFilter('high')}
+                >
+                  Alta ({baseSummary.highIntensity})
+                </button>
+                <button
+                  className={`filter-chip${intensityFilter === 'medium' ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => setIntensityFilter('medium')}
+                >
+                  Media ({baseSummary.mediumIntensity})
+                </button>
+                <button
+                  className={`filter-chip${intensityFilter === 'low' ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => setIntensityFilter('low')}
+                >
+                  Baja ({baseSummary.lowIntensity})
+                </button>
+              </div>
+              <div className="validation-filter-row">
+                <button
+                  className={`filter-chip${authorFilter === 'all' ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => setAuthorFilter('all')}
+                >
+                  Todos los autores
+                </button>
+                {authorOptions.map((author) => (
+                  <button
+                    key={author}
+                    className={`filter-chip${authorFilter === author ? ' active' : ''}`}
+                    type="button"
+                    onClick={() => setAuthorFilter(author)}
+                  >
+                    {author}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </section>
       ) : null}
 
@@ -388,9 +395,9 @@ export function ValidationsPage() {
       {!loading && filteredItems.length > 0 ? (
         <div className="validation-groups">
           {queueSignal ? (
-            <section className="validation-operations-grid">
+            <section className="page-inline-metrics">
               <article className="panel validation-operation-card">
-                <span className="eyebrow">Haz esto ahora</span>
+                <span className="eyebrow">Siguiente a resolver</span>
                 <h2>{filteredItems[0].title}</h2>
                 <p className="muted">
                   {filteredItems[0].authorDisplayName} tiene la primera actividad visible tras aplicar filtros.
@@ -464,8 +471,8 @@ export function ValidationsPage() {
                       <div className="validation-guidance">
                         <strong>
                           {activity.isFreeActivity
-                            ? 'Actividad libre: revisa el reparto final antes de cerrarla.'
-                            : 'Actividad estructurada: contrasta el contexto y aprueba o rechaza la propuesta.'}
+                            ? 'Actividad libre: ajusta el reparto final antes de cerrarla.'
+                            : 'Actividad estructurada: contrasta el contexto y decide si apruebas o rechazas.'}
                         </strong>
                         <span className="muted">
                           {activity.description || 'Sin comentario adicional del autor.'}
@@ -473,15 +480,6 @@ export function ValidationsPage() {
                       </div>
 
                       <div className="validation-snapshot-row">
-                        <div className="validation-snapshot-card">
-                          <span className="eyebrow">Ruta</span>
-                          <strong>{activity.isFreeActivity ? 'Ajuste manual' : 'Aprobacion directa'}</strong>
-                          <p className="muted">
-                            {activity.isFreeActivity
-                              ? 'La libre exige repartir XP final y comentario.'
-                              : 'La estructurada conserva la propuesta automatica.'}
-                          </p>
-                        </div>
                         <div className="validation-snapshot-card">
                           <span className="eyebrow">Impacto estimado</span>
                           <strong>{totalImpact} XP</strong>

@@ -566,6 +566,64 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
+.page-focus-hero {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 320px);
+  align-items: start;
+}
+
+.page-focus-main,
+.page-focus-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.page-focus-main h2,
+.page-focus-note strong,
+.compact-context-card strong {
+  color: #f0a820;
+}
+
+.page-focus-main h2 {
+  margin: 6px 0 0;
+}
+
+.page-focus-main p,
+.page-focus-note p,
+.compact-context-card p {
+  margin: 0;
+}
+
+.page-focus-note,
+.compact-context-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(12, 7, 2, 0.38);
+  border: 1px solid rgba(200, 134, 10, 0.12);
+}
+
+.page-focus-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.page-focus-footer-stack {
+  grid-column: 1 / -1;
+  align-items: flex-start;
+}
+
+.page-inline-metrics {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
 .history-hero-grid,
 .ranking-podium-grid {
   display: grid;
@@ -1074,10 +1132,12 @@ textarea {
 .dashboard-hero {
   display: grid;
   gap: 18px;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 320px);
 }
 
 .dashboard-hero-intro {
   display: block;
+  grid-column: 1;
 }
 
 .dashboard-hero-intro.has-character-art {
@@ -1116,6 +1176,19 @@ textarea {
 .dashboard-section h2 {
   margin: 6px 0 0;
   color: #f0a820;
+}
+
+.dashboard-hero .dashboard-progress-block {
+  grid-column: 1;
+}
+
+.dashboard-hero .page-focus-side {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.dashboard-hero .page-focus-footer {
+  grid-column: 1 / -1;
 }
 
 .dashboard-subsection-header {
@@ -1359,12 +1432,6 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.character-hero-notes {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
 .character-note-card {
@@ -1898,8 +1965,21 @@ pre.inline-code {
     flex-direction: column;
   }
 
+  .page-focus-hero,
   .dashboard-hero-intro.has-character-art {
     grid-template-columns: 1fr;
+  }
+
+  .dashboard-hero,
+  .character-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-hero .page-focus-side,
+  .dashboard-hero .dashboard-progress-block,
+  .dashboard-hero .page-focus-footer {
+    grid-column: 1;
+    grid-row: auto;
   }
 
   .dashboard-item-meta {
@@ -2021,8 +2101,7 @@ pre.inline-code {
   .auth-login-summary,
   .workflow-guide-inline,
   .ranking-context-grid,
-  .dashboard-decision-grid,
-  .validation-operations-grid,
+  .page-inline-metrics,
   .form-flow-preview {
     grid-template-columns: 1fr;
   }
@@ -2039,6 +2118,7 @@ pre.inline-code {
   .validation-snapshot-row,
   .detail-list,
   .page-summary-grid,
+  .page-focus-hero,
   .history-hero-grid,
   .ranking-podium-grid,
   .character-progression-grid {

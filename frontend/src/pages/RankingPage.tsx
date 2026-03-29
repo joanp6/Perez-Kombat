@@ -18,24 +18,10 @@ export function RankingPage() {
 
   const summary = useMemo(() => {
     const leader = items[0] ?? null;
-    const currentUserIndex = items.findIndex((item) => item.displayName === user?.displayName);
 
     return {
       leader,
-      currentUserRank: currentUserIndex >= 0 ? currentUserIndex + 1 : null,
     };
-  }, [items, user?.displayName]);
-  const leaderboardGaps = useMemo(() => {
-    if (!items.length) {
-      return [];
-    }
-
-    const leaderXp = items[0].totalXp;
-    return items.slice(0, 4).map((item, index) => ({
-      ...item,
-      index,
-      xpGapToLeader: Math.max(0, leaderXp - item.totalXp),
-    }));
   }, [items]);
   const rivalry = useMemo(() => {
     const josep = items.find((item) => item.displayName.toLowerCase() === 'josep');
@@ -83,7 +69,7 @@ export function RankingPage() {
     <>
       <SectionHeader
         title="Ranking"
-        description="Comparativa del MVP ordenada por level, XP total y suma de stats, con foco en el duelo Josep-Joan."
+        description="Comparativa general del MVP con foco en el duelo Josep-Joan y la distancia al lider."
         actions={
           <>
             <Link className="primary-button" to="/character">
@@ -97,29 +83,6 @@ export function RankingPage() {
       />
       {error ? <FeedbackBanner tone="error">{error}</FeedbackBanner> : null}
       {loading ? <LoadingState label="Cargando ranking..." /> : null}
-
-      {!loading && !error ? (
-        <section className="page-summary-grid">
-          <MetricCard
-            variant="card"
-            label="Lider actual"
-            value={summary.leader?.displayName ?? 'Sin datos'}
-            description={summary.leader ? `Nivel ${summary.leader.level} | ${summary.leader.totalXp} XP` : 'Primer puesto del ranking'}
-          />
-          <MetricCard
-            variant="card"
-            label="Tu posicion"
-            value={summary.currentUserRank ?? '-'}
-            description={summary.currentUserRank ? 'Puesto visible del usuario logado' : 'Usuario no visible en la tabla'}
-          />
-          <MetricCard
-            variant="card"
-            label="Pulso del duelo"
-            value={rivalry ? `${rivalry.xpGap} XP` : 'Sin duelo'}
-            description={rivalry ? `${rivalry.statsGap} puntos de stats de diferencia` : 'Aun no hay lectura comparativa'}
-          />
-        </section>
-      ) : null}
 
       {!loading && !error && items.length === 0 ? (
         <EmptyState
@@ -137,112 +100,65 @@ export function RankingPage() {
 
       {!loading && !error && items.length > 0 ? (
         <>
-          <section className="ranking-context-grid">
-            <article className="panel ranking-rivalry-card">
-              <div className="ranking-rivalry-copy">
-                <span className="eyebrow">Duelo principal</span>
-                <h2>{rivalry ? `${rivalry.leader.displayName} lleva la iniciativa` : 'Josep y Joan siguen en carrera'}</h2>
-                <p className="muted">
-                  {rivalry
-                    ? `${rivalry.chaser.displayName} persigue a ${rivalry.leader.displayName} con una diferencia visible de ${rivalry.xpGap} XP y ${rivalry.statsGap} puntos de stats.`
-                    : 'Cuando Josep y Joan tengan progreso aplicado, este bloque resumira la rivalidad principal del MVP.'}
-                </p>
+          <section className="panel page-focus-hero">
+            <div className="page-focus-main">
+              <span className="eyebrow">Duelo principal</span>
+              <h2>{rivalry ? `${rivalry.leader.displayName} lleva la iniciativa` : 'Josep y Joan siguen en carrera'}</h2>
+              <p className="muted">
+                {rivalry
+                  ? `${rivalry.chaser.displayName} persigue a ${rivalry.leader.displayName} con una diferencia visible de ${rivalry.xpGap} XP y ${rivalry.statsGap} puntos de stats.`
+                  : 'Cuando Josep y Joan tengan progreso aplicado, aqui veras la rivalidad principal del MVP.'}
+              </p>
+              <div className="inline-actions">
+                <StatusBadge tone="pending">{summary.leader?.displayName ?? 'sin lider'}</StatusBadge>
+                <StatusBadge tone="approved">
+                  {currentUserSnapshot ? `puesto #${currentUserSnapshot.position}` : 'fuera de tabla'}
+                </StatusBadge>
               </div>
-              <div className="detail-list">
-                <MetricCard
-                  variant="card"
-                  label="Lider del duelo"
-                  value={rivalry?.leader.displayName ?? 'Sin duelo'}
-                  description={rivalry ? `Nivel ${rivalry.leader.level} | ${rivalry.leader.totalXp} XP` : 'Faltan datos para comparar'}
-                />
-                <MetricCard
-                  variant="card"
-                  label="Brecha de XP"
-                  value={rivalry?.xpGap ?? 0}
-                  description={rivalry ? `${rivalry.levelGap} niveles de diferencia` : 'Se activara cuando ambos compitan'}
-                />
-                <MetricCard
-                  variant="card"
-                  label="Brecha de stats"
-                  value={rivalry?.statsGap ?? 0}
-                  description={rivalry ? `${rivalry.chaser.displayName} sigue presionando` : 'Sin comparativa disponible'}
-                />
-              </div>
-              <div className="ranking-context-actions">
-                <Link className="primary-button" to="/validations">
-                  Ir a validaciones
-                </Link>
-                <Link className="ghost-button" to="/activities/new">
-                  Registrar actividad
-                </Link>
-              </div>
-            </article>
-
-            <article className="panel ranking-rivalry-card">
-              <div className="ranking-rivalry-copy">
+              <div className="page-focus-note">
                 <span className="eyebrow">Tu posicion</span>
-                <h2>
+                <strong>
                   {currentUserSnapshot
                     ? `${currentUserSnapshot.current.displayName} esta en el puesto #${currentUserSnapshot.position}`
                     : 'Aun no apareces en la tabla'}
-                </h2>
+                </strong>
                 <p className="muted">
                   {currentUserSnapshot?.ahead
                     ? `Por delante esta ${currentUserSnapshot.ahead.displayName}. Por detras presiona ${currentUserSnapshot.behind?.displayName ?? 'nadie de momento'}.`
-                    : 'Esta tarjeta te dira a quien persigues y quien te pisa los talones.'}
+                    : 'Esta zona te dira a quien persigues y quien te pisa los talones.'}
                 </p>
               </div>
-              <div className="detail-list">
-                <MetricCard
-                  variant="card"
-                  label="Nivel actual"
-                  value={currentUserSnapshot?.current.level ?? '-'}
-                  description={currentUserSnapshot ? `${currentUserSnapshot.current.totalXp} XP totales` : 'Sin datos visibles'}
-                />
-                <MetricCard
-                  variant="card"
-                  label="Rival por delante"
-                  value={currentUserSnapshot?.ahead?.displayName ?? 'Lider o fuera de tabla'}
-                  description={currentUserSnapshot?.ahead ? `${currentUserSnapshot.ahead.totalXp} XP` : 'No hay nadie por delante'}
-                />
-              </div>
-              <div className="ranking-context-actions">
-                <Link className="ghost-button" to="/character">
-                  Ver personaje
-                </Link>
-                <Link className="ghost-button" to="/history">
-                  Abrir historial
-                </Link>
-              </div>
-            </article>
-          </section>
-
-          <section className="panel ranking-race-shell">
-            <div className="table-shell-header">
-              <div>
-                <span className="eyebrow">Presion del tablero</span>
-                <h2>Distancia al lider</h2>
-                <p className="muted">Lectura simple de cuanto le falta a cada jugador visible para alcanzar el primer puesto.</p>
-              </div>
-              <StatusBadge tone="pending">top {leaderboardGaps.length}</StatusBadge>
             </div>
-            <div className="ranking-gap-list">
-              {leaderboardGaps.map((item) => (
-                <article
-                  className={`ranking-gap-item${item.displayName === user?.displayName ? ' current-user' : ''}`}
-                  key={`gap-${item.userId}`}
-                >
-                  <div>
-                    <strong>#{item.index + 1} {item.displayName}</strong>
-                    <p className="muted">
-                      Nivel {item.level} | {item.totalXp} XP | {item.sumStats} stats
-                    </p>
-                  </div>
-                  <StatusBadge tone={item.xpGapToLeader === 0 ? 'approved' : 'pending'}>
-                    {item.xpGapToLeader === 0 ? 'marca el ritmo' : `${item.xpGapToLeader} XP hasta la cima`}
-                  </StatusBadge>
-                </article>
-              ))}
+            <div className="page-focus-side">
+              <MetricCard
+                variant="card"
+                label="Lider actual"
+                value={summary.leader?.displayName ?? 'Sin datos'}
+                description={summary.leader ? `Nivel ${summary.leader.level} | ${summary.leader.totalXp} XP` : 'Primer puesto del ranking'}
+              />
+              <MetricCard
+                variant="card"
+                label="Brecha XP"
+                value={rivalry?.xpGap ?? 0}
+                description={rivalry ? `${rivalry.levelGap} niveles de diferencia` : 'Sin comparativa activa'}
+              />
+              <MetricCard
+                variant="card"
+                label="Brecha stats"
+                value={rivalry?.statsGap ?? 0}
+                description={rivalry ? `${rivalry.chaser.displayName} sigue presionando` : 'Sin comparativa activa'}
+              />
+            </div>
+            <div className="page-focus-footer">
+              <Link className="primary-button" to="/validations">
+                Ir a validaciones
+              </Link>
+              <Link className="ghost-button" to="/activities/new">
+                Registrar actividad
+              </Link>
+              <Link className="ghost-button" to="/history">
+                Abrir historial
+              </Link>
             </div>
           </section>
 
@@ -250,8 +166,8 @@ export function RankingPage() {
             <div className="table-shell-header">
               <div>
                 <span className="eyebrow">Comparativa actual</span>
-                <h2>Ranking general</h2>
-                <p className="muted">Ordenado por nivel, XP total y suma de stats, sin cambiar la regla del MVP.</p>
+                <h2>Tabla principal</h2>
+                <p className="muted">Ordenado por nivel, XP total y suma de stats, sin tocar la regla del MVP.</p>
               </div>
               <StatusBadge tone="approved">#{1} {items[0].displayName}</StatusBadge>
             </div>
